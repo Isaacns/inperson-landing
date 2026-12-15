@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "leads/index.html"
+        ],
+        "createdAt": "2026-12-15T20:08:58.220Z",
+        "reason": "Borda lateral do aviso (toast) faz parte da identidade 1.1.0; confirmado pelo Isaac em 15/12/2026"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "leads/index.html"
+        ],
+        "createdAt": "2026-12-15T20:08:58.335Z",
+        "reason": "Brilho do ponto de status (selo, chips) é intencional, identidade 1.1.0; confirmado pelo Isaac em 15/12/2026"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "leads/index.html"
+        ],
+        "createdAt": "2026-12-15T20:09:17.503Z",
+        "reason": "Animações contínuas da identidade 1.1.0 (circuito/faixas decorativas); confirmado pelo Isaac em 15/12/2026"
+      }
+    ]
+  }
+}
