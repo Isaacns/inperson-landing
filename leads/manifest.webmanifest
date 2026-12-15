@@ -1,0 +1,18 @@
+{
+  "background_color": "#010510",
+  "description": "Captação de leads da Inperson: do anúncio ao diagnóstico e à venda.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "https://inpersonaltec.com.br/diagnostico-ia/perguntas/",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Gerenciador de Leads Inperson",
+  "scope": "./",
+  "short_name": "Leads Inperson",
+  "start_url": "./index.html",
+  "theme_color": "#010510"
+}
