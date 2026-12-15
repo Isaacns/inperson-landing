@@ -346,8 +346,13 @@
             <p class="q-title">Como prefere o diagnóstico?</p>
             <div class="opts"></div>
           </div>
-          <div class="q" data-q="periodo" data-type="single" data-required="1">
-            <p class="q-title">Qual período funciona melhor para você?</p>
+          <div class="q" data-q="dia" data-type="single" data-required="1">
+            <p class="q-title">Qual dia funciona melhor para você?</p>
+            <p class="q-hint">Escolha um dos próximos dias úteis.</p>
+            <div class="opts"></div>
+          </div>
+          <div class="q" data-q="horario" data-type="single" data-required="1">
+            <p class="q-title">E qual horário?</p>
             <div class="opts"></div>
           </div>
           <div class="q" data-q="origem" data-type="single" data-required="0">
@@ -444,7 +449,8 @@
           ],
           urgencia: ["O quanto antes", "Nas próximas semanas", "Estou só pesquisando por agora"],
           formato: ["Online (chamada de vídeo)", "Presencial", "Tanto faz"],
-          periodo: ["Manhã", "Tarde", "Noite", "Horário comercial, qualquer um"],
+          dia: (function(){var dias=[],d=new Date(),nomes=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];while(dias.length<5){d.setDate(d.getDate()+1);var w=d.getDay();if(w===0||w===6)continue;var dd=("0"+d.getDate()).slice(-2),mm=("0"+(d.getMonth()+1)).slice(-2);dias.push(nomes[w]+" "+dd+"/"+mm);}return dias;})(),
+          horario: ["09:00", "10:30", "14:00", "15:30", "17:00"],
           origem: ["Anúncio no Instagram / Facebook", "Indicação de alguém", "Instagram da Inperson", "Google", "Outro caminho"]
         };
 
@@ -454,7 +460,7 @@
           canais: "Clientes chegam por", dores: "Onde aperta",
           ferramentas: "Organiza hoje com", usoIa: "Uso de IA hoje",
           prioridade: "IA resolveria primeiro", urgencia: "Quando quer",
-          formato: "Formato do diagnóstico", periodo: "Melhor período",
+          formato: "Formato do diagnóstico", dia: "Dia do diagnóstico", horario: "Horário do diagnóstico",
           origem: "Chegou pela Inperson via", obs: "Observações"
         };
 
@@ -521,9 +527,7 @@
         /* ---------- máscara leve do WhatsApp ---------- */
         var whatsInput = document.getElementById("f-whats");
         whatsInput.addEventListener("input", function () {
-          var d = whatsInput.value.replace(/\D/g, "");
-          if (d.length > 11 && d.slice(0, 2) === "55") d = d.slice(2); /* colou com +55 */
-          d = d.replace(/^0+/, "").slice(0, 11); /* 0 da operadora antes do DDD */
+          var d = whatsInput.value.replace(/\D/g, "").slice(0, 11);
           var out = d;
           if (d.length > 2) out = "(" + d.slice(0, 2) + ") " + d.slice(2);
           if (d.length > 7) out = "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
@@ -608,7 +612,7 @@
             ["whats", field("f-whats")],
             ["cidade", field("f-cidade")]
           ];
-          ["segmento", "equipe", "volume", "canais", "dores", "ferramentas", "usoIa", "prioridade", "urgencia", "formato", "periodo", "origem"]
+          ["segmento", "equipe", "volume", "canais", "dores", "ferramentas", "usoIa", "prioridade", "urgencia", "formato", "dia", "horario", "origem"]
             .forEach(function (k) { data.push([k, answers[k].join("; ")]); });
           data.push(["obs", field("f-obs")]);
           return data.filter(function (pair) { return pair[1]; });
@@ -643,35 +647,8 @@
           return lines.join("\n");
         }
 
-        /* ---------- registro no Gerenciador de Leads (o WhatsApp abre igual, com ou sem rede) ---------- */
-        var LEADS_RPC = "https://emyjzjadmxgbtmxnzazu.supabase.co/rest/v1/rpc/inperson_leads_captar";
-        var LEADS_KEY = "sb_publishable_PY2YDxUzGgaXRVtvCcasBA_Ml7YUBTC";
-        var registrado = false;
-        function registrarLead() {
-          if (registrado || !window.fetch) return;
-          registrado = true;
-          try {
-            var q = new URLSearchParams(window.location.search);
-            var p = {
-              nome: field("f-nome"), empresa: field("f-empresa"), telefone: field("f-whats"), cidade: field("f-cidade"),
-              urgencia: (answers.urgencia || []).join("; "),
-              respostas: collect().map(function (pair) { return LABELS[pair[0]] + ": " + pair[1]; }).join("\n"),
-              utm_campaign: q.get("utm_campaign") || "", utm_source: q.get("utm_source") || "",
-              pagina: window.location.pathname
-            };
-            fetch(LEADS_RPC, {
-              method: "POST",
-              keepalive: true,
-              headers: { apikey: LEADS_KEY, "Content-Type": "application/json" },
-              body: JSON.stringify({ p: p })
-            }).then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (j) { if (!j || !j.ok) registrado = false; }, function () { registrado = false; });
-          } catch (e) { registrado = false; }
-        }
-
         /* ---------- envio / cópia ---------- */
         document.getElementById("sendWhats").addEventListener("click", function () {
-          registrarLead();
           var nome = field("f-nome").split(/\s+/)[0];
           if (nome) document.getElementById("thanksTitle").textContent = "Recebido, " + nome + "! Muito obrigado.";
           setTimeout(function () { show(7); }, 600);
@@ -696,7 +673,7 @@
             document.body.removeChild(ta);
           }
         }
-        document.getElementById("copyAnswers").addEventListener("click", function () { registrarLead(); copyAnswers(this); });
+        document.getElementById("copyAnswers").addEventListener("click", function () { copyAnswers(this); });
         document.getElementById("copyAnswers2").addEventListener("click", function () { copyAnswers(this); });
 
         show(0);
