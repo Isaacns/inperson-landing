@@ -15,8 +15,8 @@ Sirva a pasta com qualquer servidor estático, por exemplo:
 Abrir o `index.html` direto pelo arquivo também funciona para testar, mas a
 instalação como app e o modo offline exigem http(s).
 
-No primeiro acesso, defina a senha local. Ela é guardada com hash (SHA-256)
-neste aparelho. É proteção local, não é login de servidor.
+Entrada com o e-mail e a senha da conta INPERSON/VIZIO (Supabase vizio-core). Só os logins da
+tabela `inperson_leads.acesso` enxergam os dados (hoje, só o Isaac).
 
 ## Como instalar
 - **Windows/Mac (Chrome ou Edge):** abra o endereço do app, menu ⋮ →
@@ -46,19 +46,34 @@ neste aparelho. É proteção local, não é login de servidor.
 - Investimento: lançamento manual (data, valor, canal, campanha),
   gráficos por mês e por canal — alimenta custo por lead/venda.
 - Central de Ações: resumo do dia, follow-ups automáticos de leads
-  parados, backup JSON, exportar CSV, importar JSON, trocar senha.
+  parados, backup JSON, exportar CSV, importar JSON, sincronizar agora e sair da conta.
+
+## Nuvem e sincronização (desde 1.2.0)
+- Banco: projeto Supabase **vizio-core**, schema `inperson_leads`, tabelas `leads`, `campanhas`,
+  `gastos`, `tarefas` (`id` do app + `dados` jsonb idêntico ao do aparelho + `excluido_em`).
+  DDL versionado em `Projects\INPERSON\leads-supabase\`.
+- RLS: ler/criar/alterar só com linha em `inperson_leads.acesso`; não existe DELETE (excluir = marcar
+  `excluido_em`). O anônimo não acessa nada do schema.
+- O app pinta na hora com a cópia do aparelho (`inperson-leads-v1`, mesmo formato) e sincroniza em
+  segundo plano: envio 1,5 s após cada gravação, recebimento ao abrir, ao voltar para a aba, ao voltar
+  a conexão e a cada 60 s. Sem internet, as alterações esperam em `inperson-leads-fila`.
+- Conflito: o app recebe antes de enviar; no mesmo lead os históricos dos dois aparelhos são unidos e,
+  nos demais campos, vale a última gravação enviada. Exclusão feita em outro aparelho vence a edição pendente.
+- Primeira entrada de cada aparelho: guarda uma cópia da base no aparelho (Ações → Cópia anterior à nuvem) e
+  baixa um backup JSON; no lead que existe nos dois lados fica a versão com atividade mais recente, com os
+  históricos unidos; o resto sobe.
+- Captura automática do formulário do diagnóstico: fase 2 (RPC `captar_formulario` pronta no banco, porta
+  anônima fechada até a publicação; patch do formulário em `INPERSON\leads-supabase\fase-2-formulario\`).
 
 ## Limitações (honestas)
-- **Dados locais por aparelho** (localStorage): cada computador/celular
-  tem sua cópia; não sincroniza entre aparelhos e limpar os dados do
-  navegador apaga tudo. Use Exportar JSON como backup com frequência.
-- A senha é só uma trava local neste aparelho, não protege os dados
-  contra quem tem acesso ao aparelho desbloqueado.
-- Sem servidor, não há captura automática de leads nem notificação
-  push: o cadastro é manual ou por importação, e o Muse continua
-  vigiando as respostas do formulário pelo WhatsApp.
+- Sem notificação push: alteração de outro aparelho aparece no próximo ciclo (até 60 s com o app aberto).
+- Com uma ficha aberta, o recebimento espera a ficha fechar.
+- A senha é a da conta do vizio-core; trocar a senha pelo app troca para todos os sistemas desse login.
 
 ## Versões
+- **1.2.0 (15/12/2026)** — sincronização entre aparelhos (Supabase vizio-core, schema
+  `inperson_leads`), login da conta no lugar da senha local, fila offline, migração única da base
+  do aparelho com backup, selo de sincronização no topo, troca de senha da conta.
 - **1.1.0 (15/12/2026)** — padrão premium Inperson: marca oficial (iP extraído do site), fonte Jost,
   painéis de vidro, gráficos animados, tabelas em cartões no celular, funil com arrastar e soltar,
   ficha em tela cheia, busca sem acento, importação que soma ou substitui, senha com olho e
@@ -71,8 +86,3 @@ neste aparelho. É proteção local, não é login de servidor.
 ## Publicação
 Publicado em https://inpersonaltec.com.br/leads/ (GitHub Pages, repositório `Isaacns/inperson-landing`).
 A cada versão: subir `VERSAO`/`NOVIDADES` no `index.html` e o nome do `CACHE` no `sw.js`.
-
-## Próximo passo: sincronizar (Supabase)
-Criar tabelas `leads`, `campanhas`, `gastos`, `tarefas` com login do Isaac (RLS), trocar o
-localStorage por chamadas à API e ligar a captura automática (formulário e WhatsApp gravando
-direto no banco, com notificação). É o mesmo padrão da Central Elite.

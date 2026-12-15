@@ -88,7 +88,15 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;letter-sp
 .brand .tt b{font-weight:500;font-size:16px;letter-spacing:.02em;white-space:nowrap}
 .brand .tt span{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent)}
 .top .sp{flex:1}
-.period{width:auto;min-height:38px;border-radius:999px;font-size:13px;padding:0 34px 0 14px;background-color:rgba(116,176,216,.06)}
+.period{width:auto;min-height:40px;border-radius:999px;font-size:13px;padding:0 34px 0 14px;background-color:rgba(116,176,216,.06)}
+.sync{display:inline-flex;align-items:center;gap:8px;min-height:40px;min-width:40px;justify-content:center;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(116,176,216,.06);color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.sync .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c,var(--ok));box-shadow:0 0 8px var(--c,var(--ok))}
+.sync.busy .dot{animation:pulse 1s ease-in-out infinite}
+.sync .ts{display:none}
+@media (max-width:720px){.sync .t{display:none}.sync{padding:0}.sync.curto{padding:0 12px}.sync.curto .ts{display:inline}}
+.brand .tt b{overflow:hidden;text-overflow:ellipsis}
+.brand .tt b em{font-style:normal}
+@media (max-width:440px){.hide-sm{display:none}}
 .user{position:relative}
 .user-btn{display:flex;align-items:center;gap:10px;background:none;border:1px solid transparent;border-radius:999px;padding:3px 10px 3px 3px;color:var(--txt);cursor:pointer;font:inherit;min-height:40px}
 .user-btn:hover{border-color:var(--line2);background:rgba(116,176,216,.06)}
@@ -101,6 +109,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;letter-sp
 .menu .mh{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .menu .mh b{display:block;font-weight:500}
 .menu .mh span{font-size:12px;color:var(--muted)}
+.menu .sep{height:1px;background:var(--line);margin:6px 4px}
 .menu .tag{margin-left:auto;font-size:11px;color:var(--accent);border:1px solid var(--line2);border-radius:999px;padding:1px 8px}
 
 /* ---------- abas ---------- */
@@ -299,6 +308,9 @@ td.acts .row{justify-content:flex-end;flex-wrap:nowrap}
 
 /* toast */
 .toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#0e2546,#0a1a33);border:1px solid var(--line2);border-left:3px solid var(--cyan);border-radius:14px;padding:11px 14px 11px 16px;font-size:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);max-width:calc(100vw - 32px);animation:up .25s var(--ease)}
+.toast .btn{min-height:40px;flex:none}
+.toast{flex-wrap:wrap;width:max-content}
+.toast>span{flex:1 1 200px;min-width:0}
 
 /* trava */
 #lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
@@ -406,19 +418,19 @@ footer{max-width:1240px;margin:0 auto;padding:10px 20px 34px;color:var(--faint);
 </head>
 <body>
 
-<div id="lock">
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-text">
   <div class="circ"></div><div class="circ2"></div><div class="dots"></div>
   <div class="lock-box">
     <div class="lmark"><img src="icons/ip-mark.png" alt="iP"></div>
     <div class="lname">INPERSON</div>
     <div class="lsub">Gerenciador de Leads</div>
     <div class="lline"></div>
-    <p class="muted" id="lock-text" style="margin-bottom:18px;font-size:14px">Digite sua senha para entrar.</p>
+    <p class="muted" id="lock-text" style="margin-bottom:18px;font-size:14px">Entre com a sua conta INPERSON/VIZIO.</p>
+    <div class="field"><input type="email" id="lock-email" placeholder="E-mail" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" aria-label="E-mail"></div>
     <div class="field"><div class="pass"><input type="password" id="lock-pass" placeholder="Senha" autocomplete="current-password" aria-label="Senha"><button type="button" class="eye" data-eye="lock-pass" aria-label="Mostrar senha"></button></div></div>
-    <div class="field hidden" id="lock-conf-wrap"><div class="pass"><input type="password" id="lock-conf" placeholder="Repita a senha" autocomplete="new-password" aria-label="Repita a senha"><button type="button" class="eye" data-eye="lock-conf" aria-label="Mostrar senha"></button></div></div>
     <div class="lerr" id="lock-err"></div>
     <button class="btn primary" id="lock-btn">Entrar</button>
-    <p class="lnote">Proteção deste aparelho: a senha fica guardada aqui com hash, junto com os seus dados.</p>
+    <p class="lnote">Seus leads ficam na nuvem, protegidos pelo seu login, e numa cópia neste aparelho para abrir na hora.</p>
   </div>
 </div>
 
@@ -428,19 +440,23 @@ footer{max-width:1240px;margin:0 auto;padding:10px 20px 34px;color:var(--faint);
       <img class="lock" src="icons/inperson-brand.png" alt="Inperson">
       <img class="mark" src="icons/ip-mark.png" alt="Inperson">
       <span class="sep"></span>
-      <div class="tt"><b>Gerenciador de Leads</b><span>Central de captação</span></div>
+      <div class="tt"><b><em class="hide-sm">Gerenciador de </em>Leads</b><span>Central de captação</span></div>
     </div>
     <div class="sp"></div>
     <button id="install-btn" class="btn sm hidden"></button>
+    <button id="sync-btn" class="sync" type="button" aria-label="Sincronização"><span class="dot"></span><span class="t">Sincronizando…</span><span class="ts"></span></button>
     <select id="period" class="period" aria-label="Período"><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option><option value="9999">Tudo</option></select>
     <div class="user">
       <button class="user-btn" id="user-btn" aria-haspopup="true" aria-expanded="false"><span class="av" style="--h:205">IS</span><small>Isaac</small></button>
       <div class="menu" id="user-menu" role="menu">
-        <div class="mh"><b>Isaac</b><span>Inperson · este aparelho</span></div>
+        <div class="mh"><b id="menu-nome">Isaac</b><span id="menu-conta">Inperson · nuvem</span><span id="menu-sync" style="display:block;margin-top:4px"></span></div>
+        <button data-menu="perfil"><span class="mi"></span>Meu perfil</button>
+        <button data-menu="senha"><span class="mi"></span>Trocar senha da conta</button>
         <button data-menu="novidades"><span class="mi"></span>O que há de novo<span class="tag" id="ver-tag"></span></button>
-        <button data-menu="senha"><span class="mi"></span>Trocar senha</button>
+        <button data-menu="sincronizar"><span class="mi"></span>Sincronizar agora</button>
         <button data-menu="backup"><span class="mi"></span>Backup e dados</button>
-        <button data-menu="bloquear"><span class="mi"></span>Bloquear agora</button>
+        <div class="sep" role="separator"></div>
+        <button data-menu="sair"><span class="mi"></span>Sair da conta</button>
       </div>
     </div>
   </div>
@@ -451,8 +467,17 @@ footer{max-width:1240px;margin:0 auto;padding:10px 20px 34px;color:var(--faint);
 
 <script>
 'use strict';
-const VERSAO='1.1.0';
+const VERSAO='1.2.0';
 const NOVIDADES=[
+  {v:'1.2.0',data:'15/12/2026',itens:[
+    'Seus leads agora ficam na nuvem: computador e celular mostram a mesma base.',
+    'Entrada com o seu e-mail e senha da conta INPERSON/VIZIO, com mostrar/ocultar senha.',
+    'O app abre na hora com a cópia do aparelho e sincroniza sozinho em segundo plano.',
+    'Offline, as alterações ficam guardadas e sobem assim que a conexão volta.',
+    'Na primeira entrada de cada aparelho, a base dele sobe para a nuvem; antes, um backup em arquivo é baixado.',
+    'Selo no topo mostra a sincronização; um toque sincroniza na hora e confirma o resultado.',
+    'Menu do usuário com Meu perfil, troca de senha da conta e o estado da sincronização, na mesma ordem do Inovar.'
+  ]},
   {v:'1.1.0',data:'15/12/2026',itens:[
     'Visual novo no padrão Inperson: marca oficial, fonte Jost, painéis de vidro e brilho azul.',
     'Ícone do app e instalação no aparelho funcionando; versões novas chegam sozinhas.',
@@ -476,9 +501,19 @@ const COR_ETAPA={'Novo':'#22b8ff','Em contato':'#74B0D8','Qualificado':'#8fb8ff'
 const COR_TEMP={'Quente':'#ff7a59','Morno':'#E9C46A','Frio':'#74B0D8'};
 const COR_PRIO={'Alta':'#FF6B6B','Média':'#E9C46A','Baixa':'#74B0D8'};
 const LS='inperson-leads-v1';
-const LS_PASS='inperson-leads-pass';
-const SS_OK='inperson-unlocked';
 const LS_PER='inperson-leads-periodo';
+/* nuvem (Supabase vizio-core, schema inperson_leads; RLS: só logins da tabela acesso) */
+const SB_URL='https://emyjzjadmxgbtmxnzazu.supabase.co';
+const SB_KEY='sb_publishable_PY2YDxUzGgaXRVtvCcasBA_Ml7YUBTC';
+const SB_SCHEMA='inperson_leads';
+const TABELAS=['leads','campanhas','gastos','tarefas'];
+const LS_SESS='inperson-leads-sessao';
+const LS_FILA='inperson-leads-fila';
+const LS_CURSOR='inperson-leads-cursor';
+const LS_MIG='inperson-leads-migrado:';
+const LS_EMAIL='inperson-leads-email';
+const LS_PRE='inperson-leads-antes-da-nuvem';
+const LS_VISTA='inperson-leads-versao-vista';
 
 /* ---------- ícones ---------- */
 const P={
@@ -523,7 +558,184 @@ function seed(){return{leads:[],campanhas:[{id:uid(),nome:'Diagnóstico IA',cana
 function fixDB(d){d=d&&typeof d==='object'?d:{};['leads','campanhas','gastos','tarefas'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});return d}
 function load(){try{const r=localStorage.getItem(LS);if(r)return fixDB(JSON.parse(r))}catch(e){}const s=seed();try{localStorage.setItem(LS,JSON.stringify(s))}catch(e){}return s}
 let DB=load();
-function save(){try{localStorage.setItem(LS,JSON.stringify(DB));return true}catch(e){toast('Não consegui salvar neste aparelho: exporte um backup agora.');return false}}
+function save(){try{marcarAlteracoes();localStorage.setItem(LS,JSON.stringify(DB));agendarEnvio();return true}catch(e){toast('Não consegui salvar neste aparelho: exporte um backup agora.');return false}}
+
+/* ---------- sincronização com a nuvem ---------- */
+// Cada gravação local compara os registros com a última versão conhecida (SNAP) e põe na FILA
+// o que mudou ou saiu. A fila sobe em lote; a nuvem devolve o que mudou em outro aparelho.
+const lerJSON=(k,pad)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:pad}catch(e){return pad}};
+let SESS=lerJSON(LS_SESS,null);
+let FILA=lerJSON(LS_FILA,{});
+let SNAP={};
+let seqFila=0;
+function snapshot(){SNAP={};TABELAS.forEach(k=>DB[k].forEach(x=>{if(x&&x.id)SNAP[k+':'+x.id]=JSON.stringify(x)}))}
+snapshot();
+function gravaFila(){try{localStorage.setItem(LS_FILA,JSON.stringify(FILA))}catch(e){}}
+function marcarAlteracoes(){
+  const vistos=new Set();
+  TABELAS.forEach(k=>DB[k].forEach(x=>{if(!x||typeof x!=='object')return;if(!x.id)x.id=uid();const c=k+':'+x.id;vistos.add(c);const s=JSON.stringify(x);if(SNAP[c]!==s){SNAP[c]=s;FILA[c]=Date.now()+'.'+(++seqFila)}}));
+  Object.keys(SNAP).forEach(c=>{if(!vistos.has(c)){delete SNAP[c];FILA[c]=Date.now()+'.'+(++seqFila)}});
+  gravaFila();
+}
+const naFila=()=>Object.keys(FILA).length;
+function guardaSessao(j){const u=j.user||(SESS&&SESS.user)||{};SESS={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:{id:u.id,email:u.email,nome:(u.user_metadata&&u.user_metadata.nome)||u.nome||''}};localStorage.setItem(LS_SESS,JSON.stringify(SESS))}
+function erroSessao(){const e=new Error('Sessão expirada');e.semSessao=true;return e}
+const req=(u,o)=>fetch(u,o).catch(()=>{throw Object.assign(new Error('Offline'),{rede:true})});
+async function authReq(path,body,token){
+  const h={apikey:SB_KEY,'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;
+  const r=await req(SB_URL+'/auth/v1/'+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error_description||j.msg||j.message||('HTTP '+r.status)),{status:r.status,code:j.error_code||j.error||''});
+  return j;
+}
+let renovando=null;
+async function tokenValido(forcar){
+  if(!SESS||!SESS.refresh_token)throw erroSessao();
+  if(!forcar&&SESS.expires_at-60>Date.now()/1000)return SESS.access_token;
+  if(!renovando)renovando=authReq('token?grant_type=refresh_token',{refresh_token:SESS.refresh_token})
+    .then(guardaSessao)
+    .catch(e=>{if(e.status>=400&&e.status<500){const atual=lerJSON(LS_SESS,null);if(atual&&atual.refresh_token!==SESS.refresh_token){SESS=atual;return}throw erroSessao()}throw e})
+    .finally(()=>{renovando=null});
+  await renovando;return SESS.access_token;
+}
+async function api(method,path,body,prefer,tentou){
+  const tk=await tokenValido();
+  const h={apikey:SB_KEY,Authorization:'Bearer '+tk,'Accept-Profile':SB_SCHEMA,'Content-Profile':SB_SCHEMA};
+  if(body!==undefined)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;
+  const r=await req(SB_URL+'/rest/v1/'+path,{method,headers:h,body:body!==undefined?JSON.stringify(body):undefined});
+  if(r.status===401){if(tentou)throw erroSessao();await tokenValido(true);return api(method,path,body,prefer,true)}
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw Object.assign(new Error(j.message||('HTTP '+r.status)),{status:r.status,semAcesso:r.status===403})}
+  if(r.status===204||r.status===201&&prefer&&prefer.includes('minimal'))return null;
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+const lista=ids=>'('+ids.map(i=>'"'+String(i).replace(/["\\]/g,'')+'"').join(',')+')';
+let recusados=new Set(),recusadosInfo=[];
+function motivoRecusa(x){const m=String(x.msg||'');return /check constraint|23514/.test(m)?'o registro passou do tamanho ou do formato aceito':/duplicate key|23505/.test(m)?'já existe outro registro com o mesmo identificador':/invalid input|22P02/.test(m)?'há um campo com formato inválido':'o conteúdo enviado ficou fora do que o servidor aceita'}
+async function enviar(){
+  recusados=new Set();recusadosInfo=[];
+  const chaves=Object.keys(FILA);if(!chaves.length)return;
+  const fotos={};chaves.forEach(c=>fotos[c]=FILA[c]);
+  for(const k of TABELAS){
+    const ids=chaves.filter(c=>c.startsWith(k+':')).map(c=>c.slice(k.length+1));if(!ids.length)continue;
+    const mapa=new Map(DB[k].filter(x=>x&&x.id).map(x=>[x.id,x]));
+    const vivos=ids.filter(id=>mapa.has(id)),mortos=ids.filter(id=>!mapa.has(id));
+    const linha=id=>({id,dados:mapa.get(id),excluido_em:null}),up=rows=>api('POST',k+'?on_conflict=id',rows,'resolution=merge-duplicates,return=minimal');
+    for(let i=0;i<vivos.length;i+=200){const lote=vivos.slice(i,i+200);
+      try{await up(lote.map(linha))}
+      catch(e){if(!(e.status>=400&&e.status<500)||e.status===401||e.status===403)throw e;
+        for(const id of lote){try{await up([linha(id)])}catch(e2){if(!(e2.status>=400&&e2.status<500)||e2.status===401||e2.status===403)throw e2;recusados.add(k+':'+id);recusadosInfo.push({k,id,msg:e2.message})}}}}
+    for(let i=0;i<mortos.length;i+=100)await api('PATCH',k+'?id=in.'+encodeURIComponent(lista(mortos.slice(i,i+100))),{excluido_em:new Date().toISOString()},'return=minimal');
+    ids.forEach(id=>{const c=k+':'+id;if(FILA[c]===fotos[c]&&!recusados.has(c))delete FILA[c]});gravaFila();
+  }
+  if(recusados.size){const x=recusadosInfo[0],o=(DB[x.k]||[]).find(y=>y&&y.id===x.id),nm=o?(x.k==='leads'?'o lead “'+nomeLead(o)+'”':x.k==='tarefas'?'a tarefa “'+(o.titulo||o.texto||x.id)+'”':x.k==='gastos'?'o lançamento “'+(o.obs||o.campanha||o.canal||x.id)+'”':'a campanha “'+(o.nome||x.id)+'”'):'um registro';
+    console.warn('recusados',recusadosInfo);
+    throw Object.assign(new Error('O servidor recusou '+nm+(recusados.size>1?' e mais '+(recusados.size-1):'')+': '+motivoRecusa(x)),{recusados:true})}
+}
+async function todas(k,desde){
+  const out=[];
+  for(let off=0;;off+=1000){
+    const rows=await api('GET',k+'?select=id,dados,excluido_em,atualizado_em&order=atualizado_em.asc,id.asc&limit=1000&offset='+off+(desde?'&atualizado_em=gt.'+encodeURIComponent(desde):''));
+    out.push(...rows);if(rows.length<1000)return out;
+  }
+}
+// aplica linhas da nuvem no aparelho; o que está na fila (alteração local ainda não enviada) fica como está
+let excluidosFora=0;
+function aplicar(k,rows,ignorarFila){
+  let mudou=false;
+  rows.forEach(r=>{const c=k+':'+r.id;
+    if(!ignorarFila&&FILA[c]&&r.excluido_em&&DB[k].some(x=>x&&x.id===r.id)){delete FILA[c];excluidosFora++}
+    else if(!ignorarFila&&FILA[c]){if(k==='leads'&&!r.excluido_em&&r.dados){const x=DB.leads.find(y=>y&&y.id===r.id);if(x&&unirHistorico(x,r.dados)){SNAP[c]=JSON.stringify(x);mudou=true}}return}
+    const i=DB[k].findIndex(x=>x&&x.id===r.id);
+    if(r.excluido_em){if(i>=0){DB[k].splice(i,1);mudou=true}delete SNAP[c];return}
+    const d=Object.assign({},r.dados,{id:r.id});const s=JSON.stringify(d);if(SNAP[c]===s&&i>=0)return;
+    if(i>=0){const x=DB[k][i];Object.keys(x).forEach(p=>delete x[p]);Object.assign(x,d)}else if(k==='leads')DB[k].unshift(d);else DB[k].push(d);
+    SNAP[c]=JSON.stringify(i>=0?DB[k][i]:d);mudou=true});
+  return mudou;
+}
+function unirHistorico(x,outro){const h=Array.isArray(x.historico)?x.historico:[];const chave=e=>e&&(e.quando+'|'+e.texto);const tem=new Set(h.map(chave));
+  const novos=(Array.isArray(outro.historico)?outro.historico:[]).filter(e=>e&&!tem.has(chave(e)));if(!novos.length)return false;
+  x.historico=h.concat(novos).sort((a,b)=>String(b.quando).localeCompare(String(a.quando)));return true}
+const atividade=l=>Math.max(...[l.criado,l.ultimoContato,l.primeiraResposta,...(Array.isArray(l.historico)?l.historico.map(h=>h&&h.quando):[])].map(v=>Date.parse(v)||0));
+async function receber(){
+  const cur=lerJSON(LS_CURSOR,{});let mudou=false;
+  for(const k of TABELAS){
+    const desde=cur[k]?new Date(new Date(cur[k]).getTime()-120000).toISOString():null;
+    const rows=await todas(k,desde);
+    if(aplicar(k,rows))mudou=true;
+    rows.forEach(r=>{if(!cur[k]||r.atualizado_em>cur[k])cur[k]=r.atualizado_em});
+  }
+  localStorage.setItem(LS_CURSOR,JSON.stringify(cur));
+  if(mudou)localStorage.setItem(LS,JSON.stringify(DB));
+  return mudou;
+}
+const soSemente=()=>!DB.leads.length&&!DB.gastos.length&&!DB.tarefas.length&&DB.campanhas.length<=1;
+// primeira entrada deste login neste aparelho: backup em arquivo, a nuvem vence nos registros que já tem, o resto sobe
+async function migrarSeguro(){
+  const flag=LS_MIG+SESS.user.id;if(localStorage.getItem(flag))return;
+  TABELAS.forEach(k=>DB[k].forEach(x=>{if(x&&typeof x==='object'&&!x.id)x.id=uid()}));
+  if(!soSemente()&&!localStorage.getItem(LS_PRE)){let guardou=false;try{localStorage.setItem(LS_PRE,JSON.stringify({em:new Date().toISOString(),dados:DB}));guardou=true}catch(e){}
+    download('inperson-leads-antes-da-nuvem-'+new Date().toLocaleDateString('sv')+'.json',JSON.stringify(DB,null,2),'application/json');
+    setTimeout(()=>toast(guardou?'Cópia da base deste aparelho guardada antes de subir para a nuvem':'Baixamos uma cópia da base deste aparelho antes de subir para a nuvem; confira a pasta de downloads',guardou?{label:'Baixar',fn:baixarPre}:null,10000),400)}
+  const cur={};let mudou=false;
+  for(const k of TABELAS){
+    const rows=await todas(k,null);const naNuvem=new Set(rows.map(r=>r.id));
+    if(k==='campanhas'){const utms=new Set(rows.filter(r=>!r.excluido_em&&r.dados&&r.dados.utm).map(r=>r.dados.utm));
+      DB.campanhas=DB.campanhas.filter(c=>{if(c&&!naNuvem.has(c.id)&&c.utm&&utms.has(c.utm)){delete SNAP['campanhas:'+c.id];delete FILA['campanhas:'+c.id];mudou=true;return false}return true})}
+    DB[k].forEach(x=>{if(x&&x.id&&!naNuvem.has(x.id))FILA[k+':'+x.id]=Date.now()+'.'+(++seqFila)});
+    Object.keys(FILA).forEach(c=>{if(c.startsWith(k+':')&&naNuvem.has(c.slice(k.length+1)))delete FILA[c]});
+    const locais=k==='leads'?new Map(DB.leads.filter(x=>x&&x.id).map(x=>[x.id,JSON.parse(JSON.stringify(x))])):null;
+    if(aplicar(k,rows,true))mudou=true;
+    if(locais)rows.forEach(r=>{const loc=locais.get(r.id);if(!loc||r.excluido_em)return;const x=DB.leads.find(y=>y&&y.id===r.id);if(!x||JSON.stringify(loc)===JSON.stringify(x))return;
+      if(atividade(loc)>atividade(x)){Object.keys(x).forEach(p=>delete x[p]);Object.assign(x,loc);unirHistorico(x,r.dados)}else unirHistorico(x,loc);
+      SNAP['leads:'+r.id]=JSON.stringify(x);FILA['leads:'+r.id]=Date.now()+'.'+(++seqFila);mudou=true});
+    rows.forEach(r=>{if(!cur[k]||r.atualizado_em>cur[k])cur[k]=r.atualizado_em});
+  }
+  gravaFila();localStorage.setItem(LS_CURSOR,JSON.stringify(cur));localStorage.setItem(LS,JSON.stringify(DB));
+  await enviar();
+  localStorage.setItem(flag,new Date().toISOString());
+  if(mudou&&iniciado&&!$('.ov'))render();
+}
+let sincronizando=false,deNovo=false,tEnvio=null,ultimoSync=0,estadoSync='',adiado=false,motivoErro='';
+function baixarPre(){const c=lerJSON(LS_PRE,null);if(!c)return toast('A cópia anterior à nuvem fica guardada só no aparelho que tinha dados.');download('inperson-leads-antes-da-nuvem-'+String(c.em).slice(0,10)+'.json',JSON.stringify(c.dados,null,2),'application/json');
+  toast('Cópia baixada. Quer liberar o espaço dela neste aparelho?',{label:'Liberar espaço',fn:async()=>{if(!await confirmar('Apagar deste aparelho a cópia anterior à nuvem? O arquivo baixado continua com você.','Liberar espaço'))return;localStorage.removeItem(LS_PRE);if(tab==='acoes'&&!$('.ov'))render();toast('Espaço liberado')}},10000)}
+function sincronizarAgora(){return sincronizar(true)}
+let pedidoManual=false,motivoAvisado='';
+function avisarErro(manual,acao){if(manual||motivoErro!==motivoAvisado){motivoAvisado=motivoErro;toast(motivoErro,acao||null,10000)}}
+async function descartarRecusados(){const lista=recusadosInfo.slice();if(!lista.length)return;
+  if(!await confirmar('Descartar a alteração deste aparelho e voltar à versão da nuvem para '+lista.length+' registro(s)?','Descartar alteração',true))return;
+  try{for(const x of lista){delete FILA[x.k+':'+x.id];const rows=await api('GET',x.k+'?id=eq.'+encodeURIComponent(x.id)+'&select=id,dados,excluido_em,atualizado_em');
+      if(rows&&rows.length)aplicar(x.k,rows,true);else{const i=DB[x.k].findIndex(y=>y&&y.id===x.id);if(i>=0)DB[x.k].splice(i,1);delete SNAP[x.k+':'+x.id]}}
+    gravaFila();localStorage.setItem(LS,JSON.stringify(DB));recusadosInfo=[];if(!$('.ov'))render();motivoErro='';motivoAvisado='';selo(naFila()?'fila':'ok');toast('Alteração descartada; ficou a versão da nuvem')}
+  catch(e){toast('Offline agora. Tente descartar quando a conexão voltar.')}}
+function agendarEnvio(){if(!SESS)return;clearTimeout(tEnvio);tEnvio=setTimeout(sincronizar,1500)}
+async function sincronizar(manual){
+  manual=manual===true;
+  if(!SESS){selo('login');if(manual)pedirLogin('Entre com a sua conta para sincronizar.');return}
+  if(sincronizando){deNovo=true;if(manual){pedidoManual=true;toast('Sincronizando agora · confirmo assim que terminar')}return}
+  sincronizando=true;selo('busy');let aviso='';
+  try{
+    if($('.ov')){if(localStorage.getItem(LS_MIG+SESS.user.id))await enviar();adiado=true}   // ficha aberta: só envia; recebe ao fechar
+    else{await migrarSeguro();const m=await receber();await enviar();if(m&&iniciado)render();
+      if(excluidosFora){aviso=excluidosFora+' registro(s) com alteração deste aparelho já tinham sido excluídos em outro aparelho e saíram daqui também.';excluidosFora=0}}
+    ultimoSync=Date.now();motivoErro='';motivoAvisado='';selo(naFila()?'fila':'ok');
+    if(aviso)toast(aviso,null,8000);else if(manual)toast(naFila()?naFila()+' alteração(ões) aguardando envio':'Tudo sincronizado com a nuvem');
+  }catch(e){
+    console.warn('sincronização',e);
+    if(e.semSessao){selo('login');pedirLogin('Sua sessão terminou. Entre de novo para continuar sincronizando; os dados deste aparelho continuam aqui.')}
+    else if(e.semAcesso){motivoErro='Esta conta perdeu o acesso ao Gerenciador de Leads. Os dados ficam guardados neste aparelho.';selo('acesso');avisarErro(manual)}
+    else if(navigator.onLine===false||e.rede){selo('off');if(manual)toast('Offline agora · '+naFila()+' alteração(ões) aguardando a conexão')}
+    else if(e.recusados){motivoErro=e.message+'. Os demais foram enviados.';selo('recusado');avisarErro(manual,{label:'Descartar alteração',fn:descartarRecusados})}
+    else{motivoErro=e.status?'O servidor respondeu com erro ('+e.status+'); nova tentativa em instantes.':'Erro inesperado no app durante a sincronização; nova tentativa em instantes.';selo('erro');avisarErro(manual)}
+  }finally{sincronizando=false;if(deNovo){deNovo=false;const mm=pedidoManual;pedidoManual=false;setTimeout(()=>sincronizar(mm),300)}}
+}
+function selo(st){
+  estadoSync=st||estadoSync;const b=$('#sync-btn');if(!b)return;const n=naFila();
+  const m={busy:['Sincronizando…','var(--cyan)',''],ok:['Sincronizado'+(ultimoSync?' '+rel(new Date(ultimoSync).toISOString()):''),'var(--ok)',''],fila:[n+' para enviar','var(--warn)',String(n)],
+    off:['Offline'+(n?' · '+n+' na fila':''),'var(--warn)','Offline'],erro:['Nova tentativa em instantes'+(n?' · '+n+' na fila':''),'var(--bad)','Erro'],recusado:['Recusado pelo servidor · toque para ver','var(--bad)','Recusado'],acesso:['Acesso retirado','var(--bad)','Acesso'],login:['Entrar para sincronizar','var(--bad)','Entrar']}[estadoSync]||['Sincronizando…','var(--cyan)',''];
+  const titulo=m[0]+(motivoErro&&(estadoSync==='erro'||estadoSync==='acesso')?' — '+motivoErro:'');
+  b.classList.toggle('busy',estadoSync==='busy');b.classList.toggle('curto',!!m[2]);b.style.setProperty('--c',m[1]);b.querySelector('.t').textContent=m[0];b.querySelector('.ts').textContent=m[2];b.title=titulo;b.setAttribute('aria-label','Sincronização: '+titulo);
+  const mc=$('#menu-sync');if(mc)mc.textContent=titulo;
+}
 
 /* ---------- utilitários ---------- */
 const $=s=>document.querySelector(s);
@@ -553,7 +765,8 @@ function toast(msg,acao,ms){const old=$('.toast');if(old)old.remove();clearTimeo
 
 /* ---------- modais (fecham só por ação explícita) ---------- */
 function openModal(html,size){const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="mb ${size||''}" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(ov);document.body.style.overflow='hidden';ov.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(ov));bindEyes(ov);return ov}
-function closeModal(ov){ov=ov||$$('.ov').pop();if(ov)ov.remove();if(!$('.ov'))document.body.style.overflow=''}
+function closeModal(ov){ov=ov||$$('.ov').pop();if(ov)ov.remove();if(!$('.ov')){document.body.style.overflow='';if(recarregarAdiado){recarregarAdiado=false;DB=load();snapshot();render()}if(adiado&&SESS){adiado=false;setTimeout(sincronizar,50)}}}
+let recarregarAdiado=false;
 const mHead=(t,extra='')=>`<div class="mh2"><h2>${t}</h2>${extra}<button class="x" data-close aria-label="Fechar">${ic('x')}</button></div>`;
 function confirmar(msg,ok='Confirmar',perigo){return new Promise(res=>{const ov=openModal(`${mHead('Confirme')}<div class="mbody"><p style="font-size:15px">${esc(msg)}</p></div><div class="mfoot"><span></span><div class="row"><button class="btn" data-n>Cancelar</button><button class="btn ${perigo?'danger':'primary'}" data-y>${esc(ok)}</button></div></div>`,'sm');ov.querySelector('[data-close]').onclick=()=>{closeModal(ov);res(false)};ov.querySelector('[data-n]').onclick=()=>{closeModal(ov);res(false)};ov.querySelector('[data-y]').onclick=()=>{closeModal(ov);res(true)}})}
 function bindEyes(root){(root||document).querySelectorAll('[data-eye]').forEach(b=>{if(b.dataset.b)return;b.dataset.b=1;b.innerHTML=ic('eye');b.onclick=()=>{const i=document.getElementById(b.dataset.eye);const v=i.type==='password';i.type=v?'text':'password';b.innerHTML=ic(v?'eyeoff':'eye');b.setAttribute('aria-label',v?'Ocultar senha':'Mostrar senha')}})}
@@ -752,7 +965,7 @@ function leadForm(l){
     $('#lf-msg-copy').onclick=()=>copiar($('#lf-msg').textContent,'Mensagem copiada');
     const wa=$('#lf-msg-wa');if(wa)wa.addEventListener('click',()=>{const real=DB.leads.find(x=>x.id===l.id);if(real){real.ultimoContato=new Date().toISOString();real.primeiraResposta=real.primeiraResposta||real.ultimoContato;hist(real,'Mensagem "'+MSGS[mi][0]+'" aberta no WhatsApp.');save()}});
     $('#lf-tarefa').onclick=()=>tarefaForm({leadTelefone:l.telefone,titulo:'Retomar contato: '+nomeLead(l)});
-    $('#lf-excluir').onclick=async()=>{if(await confirmar('Excluir '+nomeLead(l)+'? O histórico desse lead some junto.','Excluir lead',true)){const pos=DB.leads.findIndex(x=>x.id===l.id);const [rem]=DB.leads.splice(pos,1);save();closeModal(ov);render();toast('Lead excluído',{label:'Desfazer',fn:()=>{DB.leads.splice(pos,0,rem);save();render()}})}};
+    $('#lf-excluir').onclick=async()=>{if(await confirmar('Excluir '+nomeLead(l)+'? O histórico desse lead some junto.','Excluir lead',true)){const pos=DB.leads.findIndex(x=>x.id===l.id);if(pos<0){closeModal(ov);render();toast('Este lead já foi excluído em outro aparelho.');return}const [rem]=DB.leads.splice(pos,1);save();closeModal(ov);render();toast('Lead excluído',{label:'Desfazer',fn:()=>{DB.leads.splice(pos,0,rem);save();render()}})}};
   }
   $('#lf-salvar').onclick=async()=>{
     const g=id=>$('#lf-'+id).value.trim();
@@ -793,7 +1006,7 @@ function renderTarefas(){
   $('#app').innerHTML=`<div class="ph"><div><p class="eyebrow">Rotina</p><h1>Tarefas e follow-ups</h1><p>${tarefasAbertas().length} aberta(s).</p></div><div class="acts"><button class="btn primary" id="nova-tarefa">${ic('plus')}Nova tarefa</button></div></div>
   ${ts.length?`<div class="tlist rise">${grupos.filter(g=>g[2].length).map(g=>`<div class="grp" style="--c:${g[1]}"><span class="dot"></span>${g[0]} · ${g[2].length}</div>${g[2].map(row).join('')}`).join('')}</div>`:`<div class="card">${vazio('tarefas','Nenhuma tarefa','Crie follow-ups aqui ou pela ficha do lead.')}</div>`}`;
   $$('[data-task]').forEach(c=>c.onchange=()=>{const t=DB.tarefas.find(x=>x.id===c.dataset.task);t.feita=c.checked;save();render();if(t.feita)toast('Tarefa concluída',{label:'Desfazer',fn:()=>{t.feita=false;save();render()}})});
-  $$('[data-del-task]').forEach(b=>b.onclick=()=>{const pos=DB.tarefas.findIndex(x=>x.id===b.dataset.delTask);const [rem]=DB.tarefas.splice(pos,1);save();render();toast('Tarefa excluída',{label:'Desfazer',fn:()=>{DB.tarefas.splice(pos,0,rem);save();render()}})});
+  $$('[data-del-task]').forEach(b=>b.onclick=()=>{const pos=DB.tarefas.findIndex(x=>x.id===b.dataset.delTask);if(pos<0){render();toast('Esta tarefa já foi excluída em outro aparelho.');return}const [rem]=DB.tarefas.splice(pos,1);save();render();toast('Tarefa excluída',{label:'Desfazer',fn:()=>{DB.tarefas.splice(pos,0,rem);save();render()}})});
   $$('[data-edit-task]').forEach(b=>b.onclick=()=>tarefaForm(DB.tarefas.find(x=>x.id===b.dataset.editTask)));
   $('#nova-tarefa').onclick=()=>tarefaForm();
   bindComuns();
@@ -878,7 +1091,7 @@ function renderInvestimento(){
   <div class="tw rise"><table><thead><tr><th>Data</th><th>Valor</th><th>Canal</th><th>Campanha</th><th>Observação</th><th></th></tr></thead><tbody>
   ${gastos.map(g=>`<tr><td class="lead"><b style="font-weight:500">${fmtData(g.data)}</b></td><td data-l="Valor" class="num">${money(g.valor)}</td><td data-l="Canal">${esc(g.canal)}</td><td data-l="Campanha">${esc(g.campanha||'—')}</td><td data-l="Observação">${esc(g.obs||'—')}</td><td class="acts"><div class="row"><button class="btn sm ghost" data-del-gasto="${g.id}">${ic('trash')}Excluir</button></div></td></tr>`).join('')||`<tr><td colspan="6" class="empty">${ic('money')}<b>Nenhum lançamento</b><span>Lance a fatura do Meta Ads para o custo por lead ficar real.</span></td></tr>`}
   </tbody></table></div>`;
-  $$('[data-del-gasto]').forEach(b=>b.onclick=()=>{const pos=DB.gastos.findIndex(x=>x.id===b.dataset.delGasto);const [rem]=DB.gastos.splice(pos,1);save();render();toast('Lançamento excluído',{label:'Desfazer',fn:()=>{DB.gastos.splice(pos,0,rem);save();render()}})});
+  $$('[data-del-gasto]').forEach(b=>b.onclick=()=>{const pos=DB.gastos.findIndex(x=>x.id===b.dataset.delGasto);if(pos<0){render();toast('Este lançamento já foi excluído em outro aparelho.');return}const [rem]=DB.gastos.splice(pos,1);save();render();toast('Lançamento excluído',{label:'Desfazer',fn:()=>{DB.gastos.splice(pos,0,rem);save();render()}})});
   $('#novo-gasto').onclick=()=>{
     const ov=openModal(`${mHead('Lançar investimento')}<div class="mbody">
     <div class="two"><div class="field"><label class="f" for="gf-data">Data</label><input id="gf-data" type="date" value="${new Date().toLocaleDateString('sv')}"></div>
@@ -902,14 +1115,14 @@ function resumoTxt(){const prox=proximos();return 'Resumo Inperson — '+new Dat
 function renderAcoes(){
   const p=parados();const hoje=new Date().toLocaleDateString('sv');
   const card=(i,icn,t,body)=>`<div class="card rise" style="--d:${i}"><h3>${ic(icn)}${t}</h3>${body}</div>`;
-  $('#app').innerHTML=`<div class="ph"><div><p class="eyebrow">Atalhos</p><h1>Central de Ações</h1><p>Rotina do dia, backup e segurança deste aparelho.</p></div></div>
+  $('#app').innerHTML=`<div class="ph"><div><p class="eyebrow">Atalhos</p><h1>Central de Ações</h1><p>Rotina do dia, backup, conta e sincronização.</p></div></div>
   <div class="grid3">
     ${card(0,'spark','Resumo do dia',`<div class="msg" style="max-height:none">${esc(resumoTxt())}</div><div class="row"><button class="btn" id="ac-resumo">${ic('copy')}Copiar resumo</button></div>`)}
     ${card(1,'bolt','Follow-ups automáticos',`<p class="muted" style="font-size:14px;margin-bottom:14px">Cria uma tarefa de retomada para cada lead parado há 3 dias ou mais.</p><p class="kv num" style="font-size:30px;margin-bottom:14px">${p.length} <span class="sub" style="font-size:13px">lead(s) parado(s)</span></p><button class="btn primary" id="ac-followups" ${p.length?'':'disabled style="opacity:.5;cursor:default"'}>${ic('tarefas')}Gerar follow-ups</button>`)}
-    ${card(2,'db','Backup dos dados',`<p class="muted" style="font-size:14px;margin-bottom:14px">Os dados moram neste aparelho. Exporte com frequência e guarde o arquivo.</p><div class="row"><button class="btn" id="ac-export-json">${ic('down')}Backup completo (JSON)</button><button class="btn" id="ac-export-csv">${ic('down')}Leads em planilha (CSV)</button><label class="btn" style="cursor:pointer">${ic('up')}Importar backup<input type="file" id="ac-import" accept=".json,application/json" class="hidden"></label></div><p class="sub" style="margin-top:12px">${DB.leads.length} lead(s) · ${DB.campanhas.length} campanha(s) · ${DB.gastos.length} lançamento(s) · ${DB.tarefas.length} tarefa(s)</p>`)}
+    ${card(2,'db','Backup dos dados',`<p class="muted" style="font-size:14px;margin-bottom:14px">Os dados ficam na nuvem e numa cópia neste aparelho. O backup em arquivo continua aqui para quando quiser guardar uma foto da base.</p><div class="row"><button class="btn" id="ac-export-json">${ic('down')}Backup completo (JSON)</button><button class="btn" id="ac-export-csv">${ic('down')}Leads em planilha (CSV)</button><label class="btn" style="cursor:pointer">${ic('up')}Importar backup<input type="file" id="ac-import" accept=".json,application/json" class="hidden"></label></div><p class="sub" style="margin-top:12px">${DB.leads.length} lead(s) · ${DB.campanhas.length} campanha(s) · ${DB.gastos.length} lançamento(s) · ${DB.tarefas.length} tarefa(s)</p>`)}
     ${card(3,'device','Instalar no aparelho',`<p class="muted" style="font-size:14px">Computador (Chrome/Edge): menu ⋮ → <b style="color:var(--ice)">Instalar aplicativo</b>.<br>Android: menu ⋮ → <b style="color:var(--ice)">Instalar app</b>.<br>iPhone (Safari): Compartilhar → <b style="color:var(--ice)">Adicionar à Tela de Início</b>.<br><br>Depois de instalado, abre direto e funciona offline.</p>`)}
     ${card(4,'link','Links úteis',`<p class="muted" style="font-size:14px;margin-bottom:10px">Formulário de pré-diagnóstico</p><div class="linkrow" style="margin-bottom:14px"><input readonly value="${FORM_LINK}"><button class="btn icon" id="ac-copy-form" aria-label="Copiar">${ic('copy')}</button></div><p class="muted" style="font-size:14px">Contato vinculado: WhatsApp <b style="color:var(--ice)">${CONTACT}</b></p>`)}
-    ${card(5,'lock','Segurança',`<p class="muted" style="font-size:14px;margin-bottom:14px">Senha deste aparelho, guardada com hash.</p><div class="row"><button class="btn" id="ac-senha">${ic('key')}Trocar senha</button><button class="btn" id="ac-sair">${ic('lock')}Bloquear agora</button></div>`)}
+    ${card(5,'lock','Conta e sincronização',`<p class="muted" style="font-size:14px;margin-bottom:14px">Conta <b style="color:var(--ice)">${esc(SESS&&SESS.user?SESS.user.email:'—')}</b>. Acesso só para os logins liberados; ${naFila()?naFila()+' alteração(ões) aguardando envio.':'tudo enviado para a nuvem.'}</p><div class="row"><button class="btn" id="ac-sync">${ic('db')}Sincronizar agora</button>${localStorage.getItem(LS_PRE)?`<button class="btn" id="ac-pre">${ic('down')}Cópia anterior à nuvem</button>`:''}<button class="btn" id="ac-sair">${ic('lock')}Sair da conta</button></div>`)}
   </div>`;
   $('#ac-resumo').onclick=()=>copiar(resumoTxt(),'Resumo copiado');
   $('#ac-copy-form').onclick=()=>copiar(FORM_LINK,'Link copiado');
@@ -918,72 +1131,129 @@ function renderAcoes(){
   $('#ac-export-csv').onclick=()=>{const cols=['nome','empresa','telefone','email','cidade','canal','campanha','etapa','interesse','valor','prioridade','temperatura','criado','primeiraResposta','ultimoContato','agendado','proximoPasso'];
     const csv=cols.join(';')+'\n'+DB.leads.map(l=>cols.map(c=>'"'+String(l[c]==null?'':l[c]).replace(/"/g,'""')+'"').join(';')).join('\n');download('inperson-leads-'+hoje+'.csv','﻿'+csv,'text/csv;charset=utf-8');toast('Planilha baixada')};
   $('#ac-import').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importar(f)};
-  $('#ac-senha').onclick=trocarSenha;$('#ac-sair').onclick=bloquear;
+  $('#ac-sync').onclick=()=>sincronizarAgora().then(()=>{if(tab==='acoes'&&!$('.ov'))render()});$('#ac-sair').onclick=sair;if($('#ac-pre'))$('#ac-pre').onclick=baixarPre;
 }
 function importar(f){
   f.text().then(t=>{let d;try{d=fixDB(JSON.parse(t));if(!Array.isArray(JSON.parse(t).leads))throw 0}catch(err){toast('Arquivo inválido: use um backup JSON deste app');return}
     const novos=k=>d[k].filter(x=>x&&!DB[k].some(y=>y.id===x.id)).length;
     const ov=openModal(`${mHead('Importar backup')}<div class="mbody"><p style="margin-bottom:12px">O arquivo tem <b>${d.leads.length}</b> lead(s), ${d.campanhas.length} campanha(s), ${d.gastos.length} lançamento(s) e ${d.tarefas.length} tarefa(s).</p>
       <div class="blk"><h4>${ic('plus')}Somar aos dados deste aparelho</h4><p class="sub" style="margin:-4px 0 12px">Entram só os registros novos (${novos('leads')} lead(s)); o que já existe aqui fica como está.</p></div>
-      <div class="blk"><h4>${ic('db')}Substituir tudo</h4><p class="sub" style="margin:-4px 0 12px">Os dados atuais deste aparelho são trocados pelos do arquivo. Baixamos antes uma cópia de segurança.</p></div></div>
+      <div class="blk"><h4>${ic('db')}Substituir tudo</h4><p class="sub" style="margin:-4px 0 12px">Os dados atuais são trocados pelos do arquivo na nuvem e em todos os aparelhos. Baixamos antes uma cópia de segurança.</p></div></div>
       <div class="mfoot"><button class="btn danger" id="im-sub">Substituir tudo</button><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="im-soma">Somar</button></div></div>`,'sm');
     $('#im-soma').onclick=()=>{let n=0;['leads','campanhas','gastos','tarefas'].forEach(k=>d[k].forEach(x=>{if(x&&!DB[k].some(y=>y.id===x.id)){DB[k].push(x);n++}}));if(save()){closeModal(ov);render();toast(n+' registro(s) importado(s)')}};
-    $('#im-sub').onclick=()=>{download('inperson-leads-antes-de-importar-'+new Date().toLocaleDateString('sv')+'.json',JSON.stringify(DB,null,2),'application/json');DB=d;if(save()){closeModal(ov);render();toast('Backup restaurado')}};
+    $('#im-sub').onclick=async()=>{if(!await confirmar('Substituir tudo pelos dados do arquivo, na nuvem e em todos os aparelhos? Fica na base só o que está no arquivo.','Substituir tudo',true))return;download('inperson-leads-antes-de-importar-'+new Date().toLocaleDateString('sv')+'.json',JSON.stringify(DB,null,2),'application/json');DB=d;if(save()){closeModal(ov);render();toast('Backup restaurado')}};
   });
 }
 
-/* ---------- senha ---------- */
-async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('inperson:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function trocarSenha(){
-  const ov=openModal(`${mHead('Trocar senha')}<div class="mbody">
-    <div class="field"><label class="f" for="ps-atual">Senha atual</label>${passField('ps-atual','Senha atual','current-password')}</div>
-    <div class="field"><label class="f" for="ps-nova">Nova senha</label>${passField('ps-nova','Mínimo de 4 caracteres','new-password')}</div>
-    <div class="field"><label class="f" for="ps-conf">Repita a nova senha</label>${passField('ps-conf','Repita a nova senha','new-password')}</div>
-    <div class="lerr" id="ps-err"></div></div>
-    <div class="mfoot"><span></span><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="ps-salvar">Salvar senha</button></div></div>`,'sm');
-  const err=m=>$('#ps-err').textContent=m;
-  $('#ps-salvar').onclick=async()=>{const a=$('#ps-atual').value,n=$('#ps-nova').value,c=$('#ps-conf').value;
-    if(await hash(a)!==localStorage.getItem(LS_PASS))return err('A senha atual está diferente da cadastrada.');
-    if(n.length<4)return err('A nova senha precisa de pelo menos 4 caracteres.');
-    if(n!==c)return err('As duas senhas novas precisam ser iguais.');
-    localStorage.setItem(LS_PASS,await hash(n));closeModal(ov);toast('Senha trocada')};
-  setTimeout(()=>$('#ps-atual').focus(),60);
+/* ---------- entrada (conta na nuvem) ---------- */
+function msgErroLogin(e){
+  if(e.rede)return 'Offline agora. A primeira entrada deste aparelho precisa de internet.';
+  if(e.status===429)return 'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.';
+  if(e.code==='email_not_confirmed')return 'Confirme o seu e-mail antes de entrar.';
+  if(e.status===400||e.status===401)return 'E-mail ou senha incorretos. Confira e tente de novo.';
+  return 'O servidor demorou a responder. Tente de novo em instantes.';
 }
-function bloquear(){sessionStorage.removeItem(SS_OK);location.reload()}
-async function initLock(){
+function mostrarEntrada(texto){
+  const lk=$('#lock');lk.classList.remove('hidden');lk.style.opacity='1';fundoInerte(true);
+  $('#lock-text').textContent=texto||'Entre com a sua conta INPERSON/VIZIO.';
+  $('#lock-err').textContent='';$('#lock-pass').value='';
+  if(!$('#lock-email').value)$('#lock-email').value=localStorage.getItem(LS_EMAIL)||'';
+  setTimeout(()=>($('#lock-email').value?$('#lock-pass'):$('#lock-email')).focus(),100);
+}
+function editarPerfil(){
+  if(!SESS||!SESS.user)return pedirLogin('Entre com a sua conta para abrir o seu perfil.');
+  const ov=openModal(`${mHead('Meu perfil')}<div class="mbody">
+    <div class="field"><label class="f" for="pf-nome">Seu nome</label><input id="pf-nome" autocomplete="name" maxlength="80" value="${esc(SESS.user.nome||'')}" placeholder="Como você quer aparecer"></div>
+    <div class="field"><label class="f" for="pf-email">E-mail da conta</label><input id="pf-email" value="${esc(SESS.user.email||'')}" readonly></div>
+    <div class="lerr" id="pf-err" role="alert"></div></div>
+    <div class="mfoot"><span></span><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="pf-salvar">Salvar</button></div></div>`,'sm');
+  $('#pf-salvar').onclick=async()=>{const b=$('#pf-salvar'),nome=$('#pf-nome').value.trim();if(!nome)return $('#pf-err').textContent='Escreva o seu nome.';
+    b.disabled=true;b.textContent='Salvando…';
+    try{const tk=await tokenValido();const r=await req(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({data:{nome}})});
+      if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});
+      SESS.user.nome=nome;localStorage.setItem(LS_SESS,JSON.stringify(SESS));mostrarConta();closeModal(ov);toast('Perfil salvo')}
+    catch(e){b.disabled=false;b.textContent='Salvar';$('#pf-err').textContent=e.rede?'Offline agora. Salvar o perfil precisa de internet.':e.semSessao?'Sua sessão terminou. Entre de novo e tente outra vez.':'O servidor recusou a alteração ('+(e.status||'?')+').'}};
+  setTimeout(()=>{const i=$('#pf-nome');if(i)i.focus()},60);
+}
+function trocarSenha(){
+  if(!SESS||!SESS.user)return pedirLogin('Entre com a sua conta para trocar a senha.');
+  const ov=openModal(`${mHead('Trocar senha da conta')}<div class="mbody">
+    <p class="muted" style="margin-bottom:12px">A senha nova vale para esta conta em todos os sistemas que usam o mesmo login.</p>
+    <input type="email" autocomplete="username" value="${esc(SESS.user.email||'')}" hidden aria-hidden="true" tabindex="-1">
+    <div class="field"><label class="f" for="ps-atual">Senha atual</label>${passField('ps-atual','Senha atual','current-password')}</div>
+    <div class="field"><label class="f" for="ps-nova">Nova senha</label>${passField('ps-nova','Mínimo de 8 caracteres','new-password')}</div>
+    <div class="field"><label class="f" for="ps-conf">Repita a nova senha</label>${passField('ps-conf','Repita a nova senha','new-password')}</div>
+    <div class="lerr" id="ps-err" role="alert"></div></div>
+    <div class="mfoot"><span></span><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="ps-salvar">Salvar senha</button></div></div>`,'sm');
+  bindEyes(ov);const err=m=>$('#ps-err').textContent=m;
+  $('#ps-salvar').onclick=async()=>{const b=$('#ps-salvar'),a=$('#ps-atual').value,n=$('#ps-nova').value,c=$('#ps-conf').value;
+    if(n.length<8)return err('A nova senha precisa de pelo menos 8 caracteres.');
+    if(n!==c)return err('As duas senhas novas precisam ser iguais.');
+    b.disabled=true;b.textContent='Salvando…';err('');
+    try{const j=await authReq('token?grant_type=password',{email:SESS.user.email,password:a});guardaSessao(j);
+      const r=await req(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,'Content-Type':'application/json',Authorization:'Bearer '+SESS.access_token},body:JSON.stringify({password:n})});
+      if(!r.ok){const e=await r.json().catch(()=>({}));throw Object.assign(new Error(e.msg||e.message||('HTTP '+r.status)),{status:r.status,code:e.error_code||'',troca:true})}
+      closeModal(ov);toast('Senha da conta trocada')}
+    catch(e){b.disabled=false;b.textContent='Salvar senha';
+      err(e.rede?'Offline agora. A troca de senha precisa de internet.':e.troca?(e.code==='same_password'?'A nova senha precisa ser diferente da atual.':e.code==='weak_password'?'Escolha uma senha mais forte.':'O servidor recusou a troca ('+(e.status||'?')+').'):(e.status===400||e.status===401)&&e.code!=='email_not_confirmed'?'A senha atual está diferente da cadastrada.':msgErroLogin(e))}};
+  setTimeout(()=>{const i=$('#ps-atual');if(i)i.focus()},60);
+}
+function fundoInerte(on){['#top','#tabs-bar','#app','footer','.ov','.toast'].forEach(s=>{const e=$(s);if(!e)return;e.inert=on;if(on)e.setAttribute('aria-hidden','true');else e.removeAttribute('aria-hidden')})}
+function nomeConta(){const u=SESS&&SESS.user||{};if(u.nome)return u.nome;const b=String(u.email||'').split('@')[0].replace(/[._-]+/g,' ').trim();return b?b.charAt(0).toUpperCase()+b.slice(1):'Conta'}
+function mostrarConta(){if(!SESS||!SESS.user)return;const nome=nomeConta();const ini=(nome.split(/[\s@.]+/).filter(Boolean).slice(0,2).map(p=>p[0]).join('')||'IS').toUpperCase();
+  $('#menu-conta').textContent=SESS.user.email||'';$('#menu-nome').textContent=nome;$('#user-btn small').textContent=nome.split(' ')[0];$('#user-btn .av').textContent=ini}
+function esconderEntrada(){fundoInerte(false);const lk=$('#lock');lk.style.transition='opacity .35s';lk.style.opacity='0';setTimeout(()=>{lk.classList.add('hidden');lk.style.transition=''},350)}
+let pedindoLogin=false;
+function pedirLogin(msg){if(pedindoLogin)return;pedindoLogin=true;SESS=null;localStorage.removeItem(LS_SESS);mostrarEntrada(msg)}
+async function sair(){
+  const n=naFila();
+  if(!await confirmar(n?'Há '+n+' alteração(ões) aguardando envio. Elas ficam guardadas neste aparelho e sobem no próximo login. Sair da conta?':'Sair da conta neste aparelho? Os dados continuam guardados aqui e na nuvem.','Sair'))return;
+  const tk=SESS&&SESS.access_token;SESS=null;localStorage.removeItem(LS_SESS);
+  if(tk)authReq('logout',{},tk).catch(()=>{});
+  selo('login');mostrarEntrada('Você saiu da conta. Entre de novo para usar o app.');
+}
+function initLock(){
   bindEyes(document);
-  const salvo=localStorage.getItem(LS_PASS);
-  if(sessionStorage.getItem(SS_OK)==='1'&&salvo){$('#lock').remove();start();return}
-  const primeiro=!salvo;
-  $('#lock-text').textContent=primeiro?'Primeiro acesso: crie a senha que protege este aparelho.':'Digite sua senha para entrar.';
-  if(primeiro){$('#lock-conf-wrap').classList.remove('hidden');$('#lock-btn').textContent='Criar senha e entrar';$('#lock-pass').autocomplete='new-password'}
   const err=m=>{$('#lock-err').textContent=m};
+  let enviando=false;
   const entrar=async()=>{
-    const p=$('#lock-pass').value;
-    if(p.length<4)return err('Use pelo menos 4 caracteres.');
-    if(primeiro&&p!==$('#lock-conf').value)return err('As duas senhas precisam ser iguais.');
-    const h=await hash(p);
-    if(primeiro)localStorage.setItem(LS_PASS,h);
-    else if(h!==salvo){err('Senha incorreta. Tente de novo.');$('#lock-pass').select();return}
-    sessionStorage.setItem(SS_OK,'1');
-    const lk=$('#lock');lk.style.transition='opacity .35s';lk.style.opacity='0';setTimeout(()=>lk.remove(),350);start();
+    if(enviando)return;
+    const email=$('#lock-email').value.trim().toLowerCase(),p=$('#lock-pass').value;
+    if(!/^\S+@\S+\.\S+$/.test(email))return err('Digite o seu e-mail.');
+    if(!p)return err('Digite a sua senha.');
+    enviando=true;const b=$('#lock-btn');b.disabled=true;b.textContent='Entrando…';err('');
+    try{
+      guardaSessao(await authReq('token?grant_type=password',{email,password:p}));
+      const ok=await api('GET','acesso?select=user_id');
+      if(!ok||!ok.length){const tk=SESS.access_token;SESS=null;localStorage.removeItem(LS_SESS);authReq('logout',{},tk).catch(()=>{});return err('Esta conta aguarda liberação de acesso ao Gerenciador de Leads.')}
+      localStorage.setItem(LS_EMAIL,email);pedindoLogin=false;
+      esconderEntrada();start();mostrarConta();sincronizar();
+    }catch(e){if(SESS){SESS=null;localStorage.removeItem(LS_SESS)}err(msgErroLogin(e));$('#lock-pass').select()}
+    finally{enviando=false;b.disabled=false;b.textContent='Entrar'}
   };
   $('#lock-btn').onclick=entrar;
-  ['lock-pass','lock-conf'].forEach(id=>$('#'+id).onkeydown=e=>{if(e.key==='Enter')entrar();else err('')});
-  setTimeout(()=>$('#lock-pass').focus(),100);
+  ['lock-email','lock-pass'].forEach(id=>$('#'+id).onkeydown=e=>{if(e.key==='Enter')entrar();else err('')});
+  // com sessão guardada: abre na hora com a cópia do aparelho e sincroniza em segundo plano
+  if(SESS){$('#lock').classList.add('hidden');start();setTimeout(sincronizar,0)}
+  else mostrarEntrada();
 }
 
 /* ---------- menu do usuário ---------- */
 function novidades(){openModal(`${mHead('O que há de novo')}<div class="mbody nov">${NOVIDADES.map(n=>`<h4>${badge('v'+n.v,n.v===VERSAO?'#22b8ff':'#74B0D8')}<span class="muted" style="font-size:13px;font-weight:400">${n.data}</span></h4><ul>${n.itens.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`).join('')}</div><div class="mfoot"><span></span><button class="btn primary" data-close>Entendi</button></div>`)}
 function initMenu(){
   const btn=$('#user-btn'),menu=$('#user-menu');
-  const icons={novidades:'spark',senha:'key',backup:'db',bloquear:'lock'};
-  $$('#user-menu [data-menu]').forEach(b=>{b.querySelector('.mi').outerHTML=ic(icons[b.dataset.menu]);b.onclick=()=>{fechar();({novidades,senha:trocarSenha,backup:()=>go('acoes'),bloquear})[b.dataset.menu]()}});
+  const icons={novidades:'spark',sincronizar:'db',perfil:'edit',senha:'key',backup:'down',sair:'lock'};
+  $$('#user-menu [data-menu]').forEach(b=>{b.querySelector('.mi').outerHTML=ic(icons[b.dataset.menu]);b.onclick=()=>{fechar();({novidades,sincronizar:sincronizarAgora,perfil:editarPerfil,senha:trocarSenha,backup:()=>go('acoes'),sair})[b.dataset.menu]()}});
+  mostrarConta();
+  $('#sync-btn').onclick=sincronizarAgora;selo(SESS?'busy':'login');
+  const vista=localStorage.getItem(LS_VISTA)||(localStorage.getItem('inperson-leads-pass')?'1.1.0':'');
+  if(vista&&vista!==VERSAO){let t=0;const avisar=()=>{if($('.toast')&&++t<8)return setTimeout(avisar,2500);toast('App atualizado para a versão '+VERSAO,{label:'Ver novidades',fn:novidades},9000)};setTimeout(avisar,800)}
+  localStorage.setItem(LS_VISTA,VERSAO);
   const fechar=()=>{menu.classList.remove('open');btn.setAttribute('aria-expanded','false')};
   btn.onclick=e=>{e.stopPropagation();const o=menu.classList.toggle('open');btn.setAttribute('aria-expanded',o)};
   document.addEventListener('click',e=>{if(!menu.contains(e.target))fechar()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
-  $('#ver-tag').textContent='v'+VERSAO;$('#foot-ver').textContent='Versão '+VERSAO+' · dados guardados neste aparelho';
+  $('#ver-tag').textContent='v'+VERSAO;$('#foot-ver').textContent='Versão '+VERSAO+' · sincronizado com a nuvem';
 }
 
 /* ---------- render ---------- */
@@ -995,10 +1265,17 @@ function render(){
 function ajustaTopo(){document.documentElement.style.setProperty('--top-h',$('#top').offsetHeight+'px')}
 let iniciado=false;
 function start(){if(iniciado)return;iniciado=true;initMenu();ajustaTopo();render();
-  setInterval(()=>{if(!$('.ov')&&document.visibilityState==='visible'&&!(tab==='leads'&&document.activeElement&&document.activeElement.id==='f-busca'))render()},60000)}
+  setInterval(()=>{if(!$('.ov')&&document.visibilityState==='visible'&&!(tab==='leads'&&document.activeElement&&document.activeElement.id==='f-busca'))render()},60000);
+  setInterval(()=>{if(SESS&&document.visibilityState==='visible')sincronizar();else selo()},60000)}
 addEventListener('resize',ajustaTopo);
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x.id===t)&&t!==tab){tab=t;if(iniciado)render()}});
-addEventListener('storage',e=>{if(e.key===LS&&iniciado){DB=load();if(!$('.ov'))render()}});
+addEventListener('storage',e=>{
+  if(e.key===LS_FILA)FILA=lerJSON(LS_FILA,{});
+  if(e.key===LS_SESS){SESS=lerJSON(LS_SESS,null);if(!SESS&&iniciado)mostrarEntrada('Você saiu da conta em outra janela. Entre de novo para continuar.')}
+  if(e.key===LS&&iniciado){if($('.ov'))recarregarAdiado=true;else{DB=load();snapshot();render()}}});
+addEventListener('online',()=>sincronizar());
+addEventListener('offline',()=>selo('off'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SESS&&iniciado)sincronizar()});
 
 /* ---------- instalação (PWA) ---------- */
 let deferredPrompt=null;
