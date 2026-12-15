@@ -255,6 +255,10 @@ td.acts .row{justify-content:flex-end;flex-wrap:nowrap}
 .ck:checked::after{content:"";width:10px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
 .grp{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:14px 16px 8px;border-bottom:1px solid var(--line);background:rgba(1,5,16,.35);display:flex;gap:8px;align-items:center}
 .grp .dot{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.ag-h{flex:none;width:68px;font-variant-numeric:tabular-nums;color:var(--ice);font-size:14.5px;line-height:1.3}
+.ag-h small{display:block;color:var(--faint);font-size:11.5px}
+.ag-nota{color:var(--faint);font-size:12.5px;margin-top:5px;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ag-aviso{font-size:13px;margin-top:6px;color:var(--warn)}
 
 /* campanhas */
 .camp .ct{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -409,6 +413,9 @@ footer{max-width:1240px;margin:0 auto;padding:10px 20px 34px;color:var(--faint);
   .tk{padding:12px 14px;align-items:flex-start;flex-wrap:wrap}
   .tk .tt{flex-basis:calc(100% - 40px)}
   .tk .tr{width:100%;padding-left:38px}
+  .tk.ag .tt{flex-basis:calc(100% - 82px)}
+  .tk.ag .tr{padding-left:82px}
+  .tk.ag .btn.sm{min-height:40px}
   .period{padding:0 30px 0 12px;font-size:12.5px}
   body::after{display:none}
 }
@@ -467,8 +474,14 @@ footer{max-width:1240px;margin:0 auto;padding:10px 20px 34px;color:var(--faint);
 
 <script>
 'use strict';
-const VERSAO='1.2.0';
+const VERSAO='1.3.0';
 const NOVIDADES=[
+  {v:'1.3.0',data:'15/12/2026',itens:[
+    'Nova aba Agenda: diagnósticos, retornos, tarefas com prazo e campanhas, dia a dia, num só lugar.',
+    'Tudo vai sozinho para o calendário "INPERSON · Leads" do Google Agenda, e o que a Muse ou você marcar lá aparece aqui.',
+    'A conferência com o Google acontece sozinha a cada 10 minutos, e o botão Sincronizar agora confere na hora.',
+    'Cada compromisso mostra o lead ligado a ele, com atalho para a ficha.'
+  ]},
   {v:'1.2.0',data:'15/12/2026',itens:[
     'Seus leads agora ficam na nuvem: computador e celular mostram a mesma base.',
     'Entrada com o seu e-mail e senha da conta INPERSON/VIZIO, com mostrar/ocultar senha.',
@@ -514,6 +527,7 @@ const LS_MIG='inperson-leads-migrado:';
 const LS_EMAIL='inperson-leads-email';
 const LS_PRE='inperson-leads-antes-da-nuvem';
 const LS_VISTA='inperson-leads-versao-vista';
+const LS_AG='inperson-leads-agenda-cache';
 
 /* ---------- ícones ---------- */
 const P={
@@ -533,6 +547,7 @@ eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7
 arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
 copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
 cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+agenda:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3M8 17h6"/>',
 clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
 money:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/>',
 target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
@@ -788,7 +803,7 @@ function tarefasAbertas(){return DB.tarefas.filter(t=>!t.feita)}
 function leadPorTel(tel){const d=digits(tel);if(!d)return null;return DB.leads.find(l=>{const x=digits(l.telefone);return x&&(x===d||x.endsWith(d.slice(-8))&&d.length>=8)})||null}
 
 /* ---------- abas ---------- */
-const TABS=[{id:'painel',n:'Painel'},{id:'funil',n:'Funil'},{id:'leads',n:'Leads'},{id:'tarefas',n:'Tarefas'},{id:'campanhas',n:'Campanhas'},{id:'investimento',n:'Investimento'},{id:'acoes',n:'Ações'}];
+const TABS=[{id:'painel',n:'Painel'},{id:'funil',n:'Funil'},{id:'leads',n:'Leads'},{id:'tarefas',n:'Tarefas'},{id:'agenda',n:'Agenda'},{id:'campanhas',n:'Campanhas'},{id:'investimento',n:'Investimento'},{id:'acoes',n:'Ações'}];
 let tab=(location.hash||'').slice(1);if(!TABS.some(t=>t.id===tab))tab='painel';
 function renderTabs(){const nf=fila().length;const atr=tarefasAbertas().filter(t=>new Date(t.prazo)<new Date()).length;
   $('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t.id===tab?'active':''}" data-tab="${t.id}">${ic(t.id)}${t.n}${t.id==='leads'&&nf?`<span class="cnt">${nf}</span>`:''}${t.id==='tarefas'&&atr?`<span class="cnt" style="background:rgba(255,107,107,.18);color:#ffb3b3">${atr}</span>`:''}</button>`).join('');
@@ -1029,6 +1044,81 @@ function tarefaForm(t){
   setTimeout(()=>$('#tf-titulo').focus(),60);
 }
 
+/* ---------- AGENDA (calendário "INPERSON · Leads" no Google) ---------- */
+// A agenda é montada no servidor (tabela inperson_leads.agenda) a partir de leads, tarefas e campanhas,
+// e recebe o que foi marcado direto no Google (Muse). Aqui ela só é lida; o envio ao Google é do servidor.
+const ROT_AG={diagnostico:'Diagnóstico',retorno:'Retorno',tarefa:'Tarefa',anuncio:'Anúncio',atendimento:'Atendimento',google:'Google'};
+const COR_AG={diagnostico:COR_ETAPA['Diagnóstico'],retorno:COR_ETAPA['Agendado'],tarefa:COR_ETAPA['Em contato'],anuncio:COR_ETAPA['Proposta'],atendimento:COR_ETAPA['Cliente'],google:COR_ETAPA['Novo']};
+let AG=null,agBuscando=false,agTentou=0,agCiclo=false,agErro='';
+async function carregarAgenda(forcar){
+  if(!SESS||agBuscando)return;if(!forcar&&Date.now()-agTentou<60000)return;
+  agBuscando=true;agTentou=Date.now();
+  try{const [rows,est]=await Promise.all([
+      api('GET','agenda?select=id,origem,lead_id,tipo,titulo,dia_inteiro,inicio,fim,data_ini,data_fim,concluida,notas,sync&arquivado_em=is.null&limit=2000'),
+      api('GET','agenda_estado?select=ultima_importacao,ultimo_erro_em&limit=1')]);
+    AG={rows:Array.isArray(rows)?rows:[],estado:(est&&est[0])||null,em:Date.now()};agErro='';
+    try{localStorage.setItem(LS_AG,JSON.stringify(AG))}catch(e){}}
+  catch(e){
+    if(e.semSessao)pedirLogin('Sua sessão terminou. Entre de novo para ver a agenda.');
+    else agErro=e.rede||navigator.onLine===false?'Offline agora · mostrando a última agenda baixada.':'A agenda será atualizada na próxima tentativa'+(e.status?' (servidor respondeu '+e.status+')':'')+'.'}
+  finally{agBuscando=false;if(tab==='agenda'&&iniciado&&!$('.ov'))render()}
+}
+// Antes de conferir o Google, sobe o que mudou neste aparelho (sincronizar() trata os próprios erros e nunca lança).
+const MOTIVO_AG={google_nao_configurado:'a ligação com o Google está desligada no servidor',token_google_falhou:'o Google recusou a credencial do servidor',google_listar_falhou:'o Google recusou a leitura do calendário',banco_falhou:'o banco recusou a gravação',erro_interno:'o servidor encontrou um erro interno'};
+let agFoco=false;
+function focoAgenda(){if(agFoco){const b=$('#ag-sync');if(b)b.focus()}}
+async function sincronizarAgenda(){
+  if(agCiclo)return;if(!SESS){pedirLogin('Entre com a sua conta para sincronizar.');return}
+  agFoco=document.activeElement&&document.activeElement.id==='ag-sync';
+  agCiclo=true;if(tab==='agenda'){render();focoAgenda()}
+  try{
+    await sincronizar();
+    const chamar=async tk=>req(SB_URL+'/functions/v1/inperson-leads-agenda',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({acao:'ciclo'})});
+    let r=await chamar(await tokenValido());
+    if(r.status===401){const j0=await r.clone().json().catch(()=>({}));if(j0.error!=='sem_acesso')r=await chamar(await tokenValido(true))}
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status,codigo:j.error||''});
+    toast(motivoErro?'Agenda conferida com o Google; as alterações deste aparelho seguem na fila de envio.':'Agenda conferida com o Google agora',null,motivoErro?8000:0);
+  }catch(e){
+    console.warn('agenda',e);
+    if(e.semSessao){pedirLogin('Sua sessão terminou. Entre de novo para sincronizar a agenda.');return}
+    const msg=e.rede||navigator.onLine===false?'Offline agora · a agenda confere o Google assim que a conexão voltar.'
+      :e.codigo==='sem_acesso'||e.status===403?'Esta conta precisa de liberação para sincronizar a agenda.'
+      :e.status===401?'Sua sessão precisa ser renovada: entre de novo para sincronizar a agenda.'
+      :'A conferência ficou para a próxima rodada: '+(MOTIVO_AG[e.codigo]||('o servidor respondeu '+(e.status||'com erro')))+'. Ela repete sozinha a cada 10 minutos.';
+    toast(msg,null,9000)}
+  finally{agCiclo=false;agTentou=0;await carregarAgenda(true);if(tab==='agenda'&&!$('.ov')){render();focoAgenda()}agFoco=false}
+}
+function renderAgenda(){
+  if(!AG)AG=lerJSON(LS_AG,null);
+  carregarAgenda(false);
+  const hoje=new Date().toLocaleDateString('sv'),d7=new Date(Date.now()-7*864e5).toLocaleDateString('sv');
+  const amanha=new Date(Date.now()+864e5).toLocaleDateString('sv');
+  const itens=(AG&&Array.isArray(AG.rows)?AG.rows:[]).map(x=>{
+    if(x.dia_inteiro){const ini=String(x.data_ini||''),fim=String(x.data_fim||x.data_ini||'');if(!ini)return null;
+      return Object.assign({},x,{dia:ini<hoje&&fim>=hoje?hoje:ini,fimDia:fim,ord:Date.parse(ini+'T00:00')||0})}
+    const t=Date.parse(x.inicio);if(isNaN(t))return null;
+    const d=new Date(t).toLocaleDateString('sv');return Object.assign({},x,{dia:d,fimDia:d,ord:t})}).filter(Boolean);
+  const futuros=itens.filter(x=>x.dia>=hoje).sort((a,b)=>a.dia.localeCompare(b.dia)||(b.dia_inteiro?1:0)-(a.dia_inteiro?1:0)||a.ord-b.ord);
+  const passados=itens.filter(x=>x.fimDia<hoje&&x.fimDia>=d7).sort((a,b)=>b.ord-a.ord);
+  const nomeDia=d=>d===hoje?'Hoje':d===amanha?'Amanhã':(s=>s[0].toUpperCase()+s.slice(1))(new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}));
+  const hm=iso=>new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const ate=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'—':x.toLocaleDateString('pt-BR',x.getFullYear()===new Date().getFullYear()?{day:'2-digit',month:'2-digit'}:{day:'2-digit',month:'2-digit',year:'2-digit'})};
+  const row=x=>{const l=x.lead_id?DB.leads.find(y=>y&&y.id===x.lead_id):null;
+    const hora=x.dia_inteiro?`Dia inteiro${x.fimDia!==x.data_ini?`<small>até ${ate(x.fimDia)}</small>`:''}`:`${hm(x.inicio)}${x.fim&&x.fim!==x.inicio?`<small>até ${hm(x.fim)}</small>`:''}`;
+    const sub=[l&&!String(x.titulo||'').includes(nomeLead(l))?esc(nomeLead(l)):'',x.origem==='google'?'Marcado no Google':'',x.sync==='pendente'?'Indo para o Google…':''].filter(Boolean).join(' · ');
+    return `<div class="tk ag ${x.concluida?'done':''}"><div class="ag-h">${hora}</div><div class="tt"><b>${esc(x.titulo||'Compromisso')}</b>${sub?`<span class="sub">${sub}</span>`:''}${x.origem==='google'&&x.notas?`<div class="ag-nota">${esc(x.notas)}</div>`:''}</div><div class="tr row">${badge(ROT_AG[x.tipo]||'Agenda',COR_AG[x.tipo])}${x.sync==='erro'?badge('Nova tentativa','var(--bad)'):''}${l?`<button class="btn sm" data-open="${esc(l.id)}">Ficha</button>`:''}</div></div>`};
+  const dias=[];futuros.forEach(x=>{const g=dias[dias.length-1];if(g&&g.d===x.dia)g.l.push(x);else dias.push({d:x.dia,l:[x]})});
+  const est=AG&&AG.estado;
+  const linha=!AG?'Carregando a agenda…':est&&est.ultima_importacao?'Google conferido '+rel(est.ultima_importacao)+' · nova conferência a cada 10 minutos.':'A primeira conferência com o Google acontece em até 10 minutos.';
+  const falhou=est&&est.ultimo_erro_em&&(!est.ultima_importacao||est.ultimo_erro_em>est.ultima_importacao);
+  $('#app').innerHTML=`<div class="ph"><div><p class="eyebrow">Google Agenda</p><h1>Agenda</h1><p>${esc(linha)}</p>${falhou?`<p class="ag-aviso">A última conferência com o Google ${esc(rel(est.ultimo_erro_em))} ficou para a próxima rodada; ela repete sozinha.</p>`:''}${agErro?`<p class="ag-aviso">${esc(agErro)}</p>`:''}</div><div class="acts"><a class="btn" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">${ic('cal')}Abrir no Google</a><button class="btn primary" id="ag-sync" ${agCiclo?'disabled aria-busy="true"':''}>${ic('db')}${agCiclo?'Conferindo…':'Sincronizar agora'}</button></div></div>
+  ${dias.length||passados.length?`<div class="tlist rise">${dias.map(g=>`<div class="grp" style="--c:${g.d===hoje?'var(--warn)':'var(--cyan)'}"><span class="dot"></span>${esc(nomeDia(g.d))} · ${g.l.length}</div>${g.l.map(row).join('')}`).join('')}${passados.length?`<div class="grp" style="--c:var(--faint)"><span class="dot"></span>Últimos 7 dias · ${passados.length}</div>${passados.map(row).join('')}`:''}</div>`
+  :`<div class="card">${AG?vazio('agenda','Agenda livre','Tarefas com prazo, diagnósticos, retornos e campanhas aparecem aqui e no Google Agenda. O que a Muse marcar no calendário também.'):vazio('agenda','Carregando a agenda…','')}</div>`}`;
+  $('#ag-sync').onclick=sincronizarAgenda;
+  bindComuns();
+}
+
 /* ---------- CAMPANHAS ---------- */
 function linkCampanha(c){const medium=['Indicação','Site'].includes(c.canal)?'organico':'pago';return 'https://inpersonaltec.com.br/diagnostico-ia/?utm_source='+slug(c.canal)+'&utm_medium='+medium+'&utm_campaign='+encodeURIComponent(c.utm||slug(c.nome))}
 function renderCampanhas(){
@@ -1259,7 +1349,7 @@ function initMenu(){
 /* ---------- render ---------- */
 function render(){
   renderTabs();
-  ({painel:renderPainel,funil:renderFunil,leads:renderLeads,tarefas:renderTarefas,campanhas:renderCampanhas,investimento:renderInvestimento,acoes:renderAcoes}[tab]||renderPainel)();
+  ({painel:renderPainel,funil:renderFunil,leads:renderLeads,tarefas:renderTarefas,agenda:renderAgenda,campanhas:renderCampanhas,investimento:renderInvestimento,acoes:renderAcoes}[tab]||renderPainel)();
   animar();
 }
 function ajustaTopo(){document.documentElement.style.setProperty('--top-h',$('#top').offsetHeight+'px')}
