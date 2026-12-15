@@ -521,7 +521,9 @@
         /* ---------- máscara leve do WhatsApp ---------- */
         var whatsInput = document.getElementById("f-whats");
         whatsInput.addEventListener("input", function () {
-          var d = whatsInput.value.replace(/\D/g, "").slice(0, 11);
+          var d = whatsInput.value.replace(/\D/g, "");
+          if (d.length > 11 && d.slice(0, 2) === "55") d = d.slice(2); /* colou com +55 */
+          d = d.replace(/^0+/, "").slice(0, 11); /* 0 da operadora antes do DDD */
           var out = d;
           if (d.length > 2) out = "(" + d.slice(0, 2) + ") " + d.slice(2);
           if (d.length > 7) out = "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
@@ -641,8 +643,35 @@
           return lines.join("\n");
         }
 
+        /* ---------- registro no Gerenciador de Leads (o WhatsApp abre igual, com ou sem rede) ---------- */
+        var LEADS_RPC = "https://emyjzjadmxgbtmxnzazu.supabase.co/rest/v1/rpc/inperson_leads_captar";
+        var LEADS_KEY = "sb_publishable_PY2YDxUzGgaXRVtvCcasBA_Ml7YUBTC";
+        var registrado = false;
+        function registrarLead() {
+          if (registrado || !window.fetch) return;
+          registrado = true;
+          try {
+            var q = new URLSearchParams(window.location.search);
+            var p = {
+              nome: field("f-nome"), empresa: field("f-empresa"), telefone: field("f-whats"), cidade: field("f-cidade"),
+              urgencia: (answers.urgencia || []).join("; "),
+              respostas: collect().map(function (pair) { return LABELS[pair[0]] + ": " + pair[1]; }).join("\n"),
+              utm_campaign: q.get("utm_campaign") || "", utm_source: q.get("utm_source") || "",
+              pagina: window.location.pathname
+            };
+            fetch(LEADS_RPC, {
+              method: "POST",
+              keepalive: true,
+              headers: { apikey: LEADS_KEY, "Content-Type": "application/json" },
+              body: JSON.stringify({ p: p })
+            }).then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (j) { if (!j || !j.ok) registrado = false; }, function () { registrado = false; });
+          } catch (e) { registrado = false; }
+        }
+
         /* ---------- envio / cópia ---------- */
         document.getElementById("sendWhats").addEventListener("click", function () {
+          registrarLead();
           var nome = field("f-nome").split(/\s+/)[0];
           if (nome) document.getElementById("thanksTitle").textContent = "Recebido, " + nome + "! Muito obrigado.";
           setTimeout(function () { show(7); }, 600);
@@ -667,7 +696,7 @@
             document.body.removeChild(ta);
           }
         }
-        document.getElementById("copyAnswers").addEventListener("click", function () { copyAnswers(this); });
+        document.getElementById("copyAnswers").addEventListener("click", function () { registrarLead(); copyAnswers(this); });
         document.getElementById("copyAnswers2").addEventListener("click", function () { copyAnswers(this); });
 
         show(0);
