@@ -58,13 +58,21 @@ neste aparelho. É proteção local, não é login de servidor.
   push: o cadastro é manual ou por importação, e o Muse continua
   vigiando as respostas do formulário pelo WhatsApp.
 
-## Próximo passo: publicar
-1. **GitHub Pages:** copiar esta pasta para o repositório
-   `Isaacns/inperson-landing` em `leads/` (index.html, manifest, sw.js,
-   icons/) e publicar. Endereço final: https://inpersonaltec.com.br/leads/
-   — instalável de verdade, com HTTPS do domínio próprio.
-2. **Sincronizar (Supabase):** criar tabelas `leads`, `campanhas`,
-   `gastos`, `tarefas` com login do Isaac (RLS), trocar o localStorage
-   por chamadas à API e ligar a captura automática (formulário e
-   WhatsApp gravando direto no banco, com notificação). É o mesmo padrão
-   da Central Elite.
+## Versões
+- **1.1.0 (15/12/2026)** — padrão premium Inperson: marca oficial (iP extraído do site), fonte Jost,
+  painéis de vidro, gráficos animados, tabelas em cartões no celular, funil com arrastar e soltar,
+  ficha em tela cheia, busca sem acento, importação que soma ou substitui, senha com olho e
+  confirmação, telas de cadastro que só fecham por ação. Ícones enviados (antes faltavam e o app
+  não instalava). Service worker com rede primeiro na página: versão nova chega sozinha.
+  Os dados de exemplo saíram do código público; quem precisa da primeira lead importa
+  `Projects\INPERSON\leads-dados\primeira-lead-2026-12-15.json` (arquivo local, fora do site).
+- **1.0.0 (15/12/2026)** — primeira versão.
+
+## Publicação
+Publicado em https://inpersonaltec.com.br/leads/ (GitHub Pages, repositório `Isaacns/inperson-landing`).
+A cada versão: subir `VERSAO`/`NOVIDADES` no `index.html` e o nome do `CACHE` no `sw.js`.
+
+## Próximo passo: sincronizar (Supabase)
+Criar tabelas `leads`, `campanhas`, `gastos`, `tarefas` com login do Isaac (RLS), trocar o
+localStorage por chamadas à API e ligar a captura automática (formulário e WhatsApp gravando
+direto no banco, com notificação). É o mesmo padrão da Central Elite.
