@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ateliê Manager — Seu ateliê organizado, do pedido à entrega</title>
+<meta name="description" content="Teste o Ateliê Manager por 30 dias no plano PRO por R$ 19,90. Clientes, ordens de serviço, prazos e caixa num só lugar.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ameixa:#2b1226;--ameixa2:#3d1a36;--rosa:#f4c9d8;--rosa2:#e88bb0;--ink:#fff7fa;--soft:#e8cfdd}
+*{box-sizing:border-box}body{margin:0;font-family:Jost,system-ui,sans-serif;background:radial-gradient(800px 420px at 50% -120px,rgba(232,139,176,.28),transparent 65%),var(--ameixa);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:48px 20px 64px;text-align:center}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.08;margin:12px 0}
+.sub{color:var(--soft);font-size:18px;max-width:560px;margin:0 auto 28px}
+.badge{display:inline-block;border:1px solid var(--rosa2);color:var(--rosa);border-radius:999px;padding:6px 16px;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.offer{background:linear-gradient(180deg,var(--ameixa2),rgba(61,26,54,.6));border:1px solid rgba(244,201,216,.35);border-radius:24px;padding:32px 24px;margin:28px 0;text-align:left}
+.price{font-size:44px;font-weight:700}.price small{font-size:16px;color:var(--soft)}
+ul{line-height:1.9;color:var(--soft);padding-left:20px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:24px 0}
+.plan{border:1px solid rgba(244,201,216,.3);border-radius:18px;padding:20px}.plan b{font-size:26px}
+form{text-align:left;display:grid;gap:14px;margin-top:20px}
+label{font-size:14px;color:var(--rosa)}input,select,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(244,201,216,.35);background:rgba(255,255,255,.06);color:var(--ink);font:inherit}
+button{background:var(--rosa2);color:#2b1226;border:0;padding:18px;border-radius:999px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.small{font-size:13px;color:var(--soft);text-align:center}
+a{color:var(--rosa)}
+#ok{display:none;background:rgba(244,201,216,.12);border:1px solid var(--rosa2);border-radius:18px;padding:24px;margin-top:20px;text-align:left;line-height:1.7}
+</style></head><body><main class="wrap">
+<span class="badge">Ateliê Manager · Vizio</span>
+<h1>Seu ateliê organizado,<br>do pedido à entrega.</h1>
+<p class="sub">Clientes, ordens de serviço, prazos e caixa num só lugar. Feito para o dia a dia de quem costura, nasceu dentro de um ateliê de Salvador e é usado todos os dias.</p>
+
+<section class="offer">
+<h2>Teste por 30 dias no plano PRO</h2>
+<div class="price">R$ 19,90 <small>pelos 30 dias de experiência</small></div>
+<ul>
+<li>Um mês inteiro para viver o ciclo dos seus pedidos no sistema</li>
+<li>Sem reembolso: o valor cobre a preparação do seu acesso</li>
+<li>Gostou? Até o último dia dos 30 dias você aproveita a oferta de continuidade e recebe nossa proposta</li>
+<li>Acesso liberado em até 1 dia útil após a confirmação do pagamento, com documento de boas-vindas e manual de instruções personalizado</li>
+<li>Lembretes durante o teste para você aproveitar cada semana</li>
+</ul>
+<p class="small" style="text-align:left">Oferta de continuidade sugerida: primeiro mês do PRO com 50% de desconto para quem fechar até o dia 30 — a confirmar na proposta.</p>
+</section>
+
+<div class="plans">
+<div class="plan">Essencial<br><b>R$ 89</b>/mês</div>
+<div class="plan">Pro<br><b>R$ 139</b>/mês</div>
+<div class="plan">Sob Medida<br><b>a partir de R$ 190</b>/mês</div>
+</div>
+
+<section class="offer">
+<h2>Quero testar — prepare meu acesso</h2>
+<p style="color:var(--soft)">Preencha com calma. Com essas informações preparamos seu acesso do seu jeito; confirmamos o pagamento e liberamos em até 1 dia útil.</p>
+<form id="f">
+<label>Seu nome<input name="nome" required autocomplete="name"></label>
+<label>Nome do ateliê<input name="atelie" required></label>
+<label>WhatsApp (com DDD)<input name="whats" required inputmode="tel" placeholder="(71) 9xxxx-xxxx"></label>
+<label>Cidade/UF<input name="cidade" required></label>
+<label>Hoje você controla os pedidos como?
+<select name="controle"><option>Caderno</option><option>WhatsApp</option><option>Planilha</option><option>De cabeça</option><option>Outro sistema</option></select></label>
+<label>Quantos pedidos por mês, mais ou menos?
+<select name="pedidos"><option>Até 10</option><option>11 a 30</option><option>31 a 60</option><option>Mais de 60</option></select></label>
+<label>Você trabalha sozinha ou tem ajuda?
+<select name="equipe"><option>Sozinha</option><option>Com ajuda</option><option>Tenho equipe</option></select></label>
+<label>Algo que quer nos contar? (opcional)<textarea name="obs" rows="3"></textarea></label>
+<button type="submit">Enviar e reservar meu teste de 30 dias</button>
+<p class="small">Ao enviar, suas respostas chegam formatadas no nosso WhatsApp. Pagamento de R$ 19,90 confirmado na sequência; sem reembolso.</p>
+</form>
+<div id="ok"><strong>Recebido com carinho!</strong><br>Confirmamos o pagamento de R$ 19,90 e liberamos seu acesso em até 1 dia útil, junto com o documento de boas-vindas e o manual personalizado do seu ateliê. Qualquer dúvida, chama no WhatsApp (71) 98163-4152.</div>
+</section>
+
+<p class="small">Prefere falar antes? <a href="https://wa.me/5571981634152?text=Oi!%20Vi%20o%20Ateli%C3%AA%20Manager%20e%20quero%20uma%20demonstra%C3%A7%C3%A3o.">Chama no WhatsApp (71) 98163-4152</a></p>
+</main>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();
+var d=new FormData(this),g=function(k){return d.get(k)||'-'};
+var msg=['*Ateliê Manager — teste de 30 dias PRO (R$ 19,90)*','Nome: '+g('nome'),'Ateliê: '+g('atelie'),'WhatsApp: '+g('whats'),'Cidade: '+g('cidade'),'Controle hoje: '+g('controle'),'Pedidos/mês: '+g('pedidos'),'Equipe: '+g('equipe'),'Obs: '+g('obs'),'Ciente: sem reembolso, acesso em até 1 dia útil após pagamento.'].join('\n');
+document.getElementById('ok').style.display='block';
+window.open('https://wa.me/5571981634152?text='+encodeURIComponent(msg),'_blank');});
+</script></body></html>
