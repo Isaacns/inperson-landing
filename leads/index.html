@@ -339,6 +339,28 @@ td.acts .row{justify-content:flex-end;flex-wrap:nowrap}
 
 footer{max-width:1240px;margin:0 auto;padding:10px 20px 34px;color:var(--faint);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
+/* fase 3: mensagens, plano de ação, teste, integrações */
+.m-txt{color:var(--muted);font-size:13px;margin-top:5px;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.m-txt.open{display:block;-webkit-line-clamp:unset;color:var(--muted)}
+.m-act{align-items:center}
+.m-act .btn,.f3 .btn,.integ-acts .btn,.tk.ag .m-act .btn.sm{min-height:44px}
+.pl h5{font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.pl p,.pl li{font-size:13.5px;color:var(--ice);line-height:1.55;overflow-wrap:anywhere}
+.pl ul,.pl ol{padding-left:18px;margin:0 0 4px}
+.pl li{margin:4px 0}
+.pl li small{display:block;color:var(--muted);font-size:12.5px}
+.pl details{border-top:1px solid var(--line);margin-top:6px}
+.pl summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--accent)}
+.pl .alerta{font-size:13px;color:var(--warn);margin:6px 0}
+.pl .rod{font-size:12px;color:var(--faint);margin:12px 0}
+.f3 .row{margin:10px 0 12px}
+.f3 .sub{margin:2px 0 8px}
+.integ{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(116,176,216,.08)}
+.integ .inf{flex:1;min-width:0}
+.integ .inf b{display:block;font-weight:500;font-size:14px}
+.integ .inf span{font-size:12.5px;color:var(--muted)}
+.integ-acts{margin-top:14px}
+
 /* movimento */
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}}
@@ -474,8 +496,17 @@ footer{max-width:1240px;margin:0 auto;padding:10px 20px 34px;color:var(--faint);
 
 <script>
 'use strict';
-const VERSAO='1.3.0';
+const VERSAO='1.4.0';
 const NOVIDADES=[
+  {v:'1.4.0',data:'16/12/2026',itens:[
+    'Nova aba Mensagens: lembretes do formulário, links de chamada e testes de atendimento de hoje e dos próximos dias, com o estado de cada um.',
+    'O que ficou para envio manual ganha o botão "Enviar no WhatsApp": abre a conversa com o texto pronto e marca como enviada.',
+    'Teste de atendimento: "Respondeu agora" registra o tempo de resposta e mostra a régua (rápido até 15 min, razoável até 2 h, lento acima disso).',
+    'Na ficha do lead, o bloco Plano de ação traz resumo, dores, oportunidades e roteiro da conversa, com "Gerar de novo".',
+    'Na ficha também aparece o bloco Teste de atendimento, com a autorização do lead e o resultado.',
+    'Em Ações, o estado das integrações (WhatsApp automático, Google Meet, IA e e-mail) e o botão para autorizar a sua conta Google.',
+    'A Agenda mostra o botão "Entrar na chamada" nos diagnósticos que já têm link.'
+  ]},
   {v:'1.3.0',data:'15/12/2026',itens:[
     'Nova aba Agenda: diagnósticos, retornos, tarefas com prazo e campanhas, dia a dia, num só lugar.',
     'Tudo vai sozinho para o calendário "INPERSON · Leads" do Google Agenda, e o que a Muse ou você marcar lá aparece aqui.',
@@ -564,6 +595,7 @@ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
 phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
 inbox:'<path d="M3 13l3-8h12l3 8v6a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>',
 device:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>',
+mensagens:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',
 };
 const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
 
@@ -619,7 +651,7 @@ async function api(method,path,body,prefer,tentou){
   if(body!==undefined)h['Content-Type']='application/json';if(prefer)h.Prefer=prefer;
   const r=await req(SB_URL+'/rest/v1/'+path,{method,headers:h,body:body!==undefined?JSON.stringify(body):undefined});
   if(r.status===401){if(tentou)throw erroSessao();await tokenValido(true);return api(method,path,body,prefer,true)}
-  if(!r.ok){const j=await r.json().catch(()=>({}));throw Object.assign(new Error(j.message||('HTTP '+r.status)),{status:r.status,semAcesso:r.status===403})}
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw Object.assign(new Error(j.message||('HTTP '+r.status)),{status:r.status,semAcesso:r.status===403,code:j.code||''})}
   if(r.status===204||r.status===201&&prefer&&prefer.includes('minimal'))return null;
   const t=await r.text();return t?JSON.parse(t):null;
 }
@@ -732,7 +764,7 @@ async function sincronizar(manual){
     if($('.ov')){if(localStorage.getItem(LS_MIG+SESS.user.id))await enviar();adiado=true}   // ficha aberta: só envia; recebe ao fechar
     else{await migrarSeguro();const m=await receber();await enviar();if(m&&iniciado)render();
       if(excluidosFora){aviso=excluidosFora+' registro(s) com alteração deste aparelho já tinham sido excluídos em outro aparelho e saíram daqui também.';excluidosFora=0}}
-    ultimoSync=Date.now();motivoErro='';motivoAvisado='';selo(naFila()?'fila':'ok');
+    ultimoSync=Date.now();motivoErro='';motivoAvisado='';selo(naFila()?'fila':'ok');carregarF3(false);
     if(aviso)toast(aviso,null,8000);else if(manual)toast(naFila()?naFila()+' alteração(ões) aguardando envio':'Tudo sincronizado com a nuvem');
   }catch(e){
     console.warn('sincronização',e);
@@ -803,10 +835,10 @@ function tarefasAbertas(){return DB.tarefas.filter(t=>!t.feita)}
 function leadPorTel(tel){const d=digits(tel);if(!d)return null;return DB.leads.find(l=>{const x=digits(l.telefone);return x&&(x===d||x.endsWith(d.slice(-8))&&d.length>=8)})||null}
 
 /* ---------- abas ---------- */
-const TABS=[{id:'painel',n:'Painel'},{id:'funil',n:'Funil'},{id:'leads',n:'Leads'},{id:'tarefas',n:'Tarefas'},{id:'agenda',n:'Agenda'},{id:'campanhas',n:'Campanhas'},{id:'investimento',n:'Investimento'},{id:'acoes',n:'Ações'}];
+const TABS=[{id:'painel',n:'Painel'},{id:'funil',n:'Funil'},{id:'leads',n:'Leads'},{id:'tarefas',n:'Tarefas'},{id:'agenda',n:'Agenda'},{id:'mensagens',n:'Mensagens'},{id:'campanhas',n:'Campanhas'},{id:'investimento',n:'Investimento'},{id:'acoes',n:'Ações'}];
 let tab=(location.hash||'').slice(1);if(!TABS.some(t=>t.id===tab))tab='painel';
-function renderTabs(){const nf=fila().length;const atr=tarefasAbertas().filter(t=>new Date(t.prazo)<new Date()).length;
-  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t.id===tab?'active':''}" data-tab="${t.id}">${ic(t.id)}${t.n}${t.id==='leads'&&nf?`<span class="cnt">${nf}</span>`:''}${t.id==='tarefas'&&atr?`<span class="cnt" style="background:rgba(255,107,107,.18);color:#ffb3b3">${atr}</span>`:''}</button>`).join('');
+function renderTabs(){const nf=fila().length;const atr=tarefasAbertas().filter(t=>new Date(t.prazo)<new Date()).length;const nm=F3.ok===true?msgsParaAgir().length:0;
+  $('#tabs').innerHTML=TABS.filter(t=>t.id!=='mensagens'||F3.ok===true).map(t=>`<button class="tab ${t.id===tab?'active':''}" data-tab="${t.id}">${ic(t.id)}${t.n}${t.id==='leads'&&nf?`<span class="cnt">${nf}</span>`:''}${t.id==='tarefas'&&atr?`<span class="cnt" style="background:rgba(255,107,107,.18);color:#ffb3b3">${atr}</span>`:''}${t.id==='mensagens'&&nm?`<span class="cnt" style="background:rgba(233,196,106,.18);color:#f3dc9a">${nm}</span>`:''}</button>`).join('');
   $$('#tabs .tab').forEach(b=>b.onclick=()=>go(b.dataset.tab));
   const a=$('#tabs .tab.active');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'nearest'});
 }
@@ -963,18 +995,18 @@ function leadForm(l){
     <div class="blk"><h4>${ic('money')}Negócio</h4><div class="two">${fld('interesse','Interesse',l.interesse)}${fld('valor','Valor estimado (R$)',l.valor||0,'type="number" step="0.01" min="0" inputmode="decimal"')}${sel('prioridade','Prioridade',['Alta','Média','Baixa'],l.prioridade)}${sel('temperatura','Temperatura',['Quente','Morno','Frio'],l.temperatura)}</div></div>
     <div class="blk"><h4>${ic('cal')}Agenda</h4><div class="two">${fld('agendado','Diagnóstico agendado',l.agendado||'','type="datetime-local"')}${fld('proximo','Próximo passo',l.proximoPasso)}</div></div>
     <div class="blk"><h4>${ic('inbox')}Pré-diagnóstico e anotações</h4><div class="field"><label class="f" for="lf-respostas">Respostas do formulário</label><textarea id="lf-respostas" rows="4">${esc(l.respostas)}</textarea></div><div class="field"><label class="f" for="lf-notas">Anotações</label><textarea id="lf-notas" rows="3">${esc(l.notas)}</textarea></div></div>`;
-  const lado=novo?'':`<div>
+  const lado=novo?'':`<div class="lado">
     <div class="blk"><h4>${ic('whats')}Mensagens prontas</h4>
       <div class="mtabs">${MSGS.map((m,i)=>`<button type="button" class="step ${i?'':'on'}" style="--c:#25D366" data-msg="${i}">${m[0]}</button>`).join('')}</div>
       <div class="msg" id="lf-msg"></div>
       <div class="row" style="margin-bottom:12px">${l.telefone?`<a class="btn whats" id="lf-msg-wa" target="_blank" rel="noopener">${ic('whats')}Enviar no WhatsApp</a>`:''}<button class="btn" id="lf-msg-copy">${ic('copy')}Copiar</button></div></div>
     <div class="blk"><h4>${ic('clock')}Histórico</h4><p class="sub" style="margin:-4px 0 12px">Canal ${esc(l.canal)} · Campanha ${esc(l.campanha||'—')} · 1ª resposta ${l.primeiraResposta?fmtD(l.primeiraResposta):'aguardando'} · Último contato ${fmtD(l.ultimoContato)}</p>
       <div class="tl">${(l.historico||[]).map(h=>`<div><small>${fmtD(h.quando)}</small>${esc(h.texto)}</div>`).join('')||'<p class="sub">Sem histórico.</p>'}</div></div></div>`;
-  const ov=openModal(`${head}<div class="mbody">${novo?form:`<div class="ficha"><div>${form}</div>${lado}</div>`}</div>
+  const ov=openModal(`${head}<div class="mbody">${novo?form:`<div class="ficha"><div>${blocosF3(l)}${form}</div>${lado}</div>`}</div>
   <div class="mfoot"><div>${novo?'':`<button class="btn danger" id="lf-excluir">${ic('trash')}Excluir</button>`}</div><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="lf-salvar">Salvar</button></div></div>`,novo?'':'full');
   const setStep=e=>{$('#lf-etapa').value=e;const i=ETAPAS.indexOf(e);$$('#lf-steps .step').forEach((b,j)=>{b.classList.toggle('on',b.dataset.step===e);b.classList.toggle('done',e!=='Descartado'&&j<i)})};
   setStep(l.etapa);$$('#lf-steps .step').forEach(b=>b.onclick=()=>setStep(b.dataset.step));
-  if(!novo){
+  if(!novo){pintaFichaF3();carregarF3(false);carregarPlano(l.id,true).then(pintaFichaF3);
     let mi=0;const pinta=()=>{const txt=MSGS[mi][1](l);$('#lf-msg').textContent=txt;const wa=$('#lf-msg-wa');if(wa)wa.href=waLink(l.telefone,txt);$$('[data-msg]').forEach(b=>b.classList.toggle('on',+b.dataset.msg===mi))};pinta();
     $$('[data-msg]').forEach(b=>b.onclick=()=>{mi=+b.dataset.msg;pinta()});
     $('#lf-msg-copy').onclick=()=>copiar($('#lf-msg').textContent,'Mensagem copiada');
@@ -1049,12 +1081,18 @@ function tarefaForm(t){
 // e recebe o que foi marcado direto no Google (Muse). Aqui ela só é lida; o envio ao Google é do servidor.
 const ROT_AG={diagnostico:'Diagnóstico',retorno:'Retorno',tarefa:'Tarefa',anuncio:'Anúncio',atendimento:'Atendimento',google:'Google'};
 const COR_AG={diagnostico:COR_ETAPA['Diagnóstico'],retorno:COR_ETAPA['Agendado'],tarefa:COR_ETAPA['Em contato'],anuncio:COR_ETAPA['Proposta'],atendimento:COR_ETAPA['Cliente'],google:COR_ETAPA['Novo']};
-let AG=null,agBuscando=false,agTentou=0,agCiclo=false,agErro='';
+let AG=null,agBuscando=false,agTentou=0,agCiclo=false,agErro='',agMeet=null;
+// meet_link é coluna nova: se o banco ainda não a tem, a agenda segue como na 1.3.0
+async function pegarAgenda(){
+  const q=meet=>api('GET','agenda?select=id,origem,lead_id,tipo,titulo,dia_inteiro,inicio,fim,data_ini,data_fim,concluida,notas,sync'+(meet?',meet_link':'')+'&arquivado_em=is.null&limit=2000');
+  if(agMeet!==false){try{const r=await q(true);agMeet=true;return r}catch(e){if(!(e.status===400||ausente(e)))throw e;agMeet=false}}
+  return q(false);
+}
 async function carregarAgenda(forcar){
   if(!SESS||agBuscando)return;if(!forcar&&Date.now()-agTentou<60000)return;
   agBuscando=true;agTentou=Date.now();
   try{const [rows,est]=await Promise.all([
-      api('GET','agenda?select=id,origem,lead_id,tipo,titulo,dia_inteiro,inicio,fim,data_ini,data_fim,concluida,notas,sync&arquivado_em=is.null&limit=2000'),
+      pegarAgenda(),
       api('GET','agenda_estado?select=ultima_importacao,ultimo_erro_em&limit=1')]);
     AG={rows:Array.isArray(rows)?rows:[],estado:(est&&est[0])||null,em:Date.now()};agErro='';
     try{localStorage.setItem(LS_AG,JSON.stringify(AG))}catch(e){}}
@@ -1107,7 +1145,7 @@ function renderAgenda(){
   const row=x=>{const l=x.lead_id?DB.leads.find(y=>y&&y.id===x.lead_id):null;
     const hora=x.dia_inteiro?`Dia inteiro${x.fimDia!==x.data_ini?`<small>até ${ate(x.fimDia)}</small>`:''}`:`${hm(x.inicio)}${x.fim&&x.fim!==x.inicio?`<small>até ${hm(x.fim)}</small>`:''}`;
     const sub=[l&&!String(x.titulo||'').includes(nomeLead(l))?esc(nomeLead(l)):'',x.origem==='google'?'Marcado no Google':'',x.sync==='pendente'?'Indo para o Google…':''].filter(Boolean).join(' · ');
-    return `<div class="tk ag ${x.concluida?'done':''}"><div class="ag-h">${hora}</div><div class="tt"><b>${esc(x.titulo||'Compromisso')}</b>${sub?`<span class="sub">${sub}</span>`:''}${x.origem==='google'&&x.notas?`<div class="ag-nota">${esc(x.notas)}</div>`:''}</div><div class="tr row">${badge(ROT_AG[x.tipo]||'Agenda',COR_AG[x.tipo])}${x.sync==='erro'?badge('Nova tentativa','var(--bad)'):''}${l?`<button class="btn sm" data-open="${esc(l.id)}">Ficha</button>`:''}</div></div>`};
+    return `<div class="tk ag ${x.concluida?'done':''}"><div class="ag-h">${hora}</div><div class="tt"><b>${esc(x.titulo||'Compromisso')}</b>${sub?`<span class="sub">${sub}</span>`:''}${x.origem==='google'&&x.notas?`<div class="ag-nota">${esc(x.notas)}</div>`:''}</div><div class="tr row">${badge(ROT_AG[x.tipo]||'Agenda',COR_AG[x.tipo])}${x.sync==='erro'?badge('Nova tentativa','var(--bad)'):''}${(u=>u?`<a class="btn sm whats" target="_blank" rel="noopener" href="${esc(u)}">${ic('link')}Entrar na chamada</a>`:'')(meetSeguro(x.meet_link))}${l?`<button class="btn sm" data-open="${esc(l.id)}">Ficha</button>`:''}</div></div>`};
   const dias=[];futuros.forEach(x=>{const g=dias[dias.length-1];if(g&&g.d===x.dia)g.l.push(x);else dias.push({d:x.dia,l:[x]})});
   const est=AG&&AG.estado;
   const linha=!AG?'Carregando a agenda…':est&&est.ultima_importacao?'Google conferido '+rel(est.ultima_importacao)+' · nova conferência a cada 10 minutos.':'A primeira conferência com o Google acontece em até 10 minutos.';
@@ -1118,6 +1156,240 @@ function renderAgenda(){
   $('#ag-sync').onclick=sincronizarAgenda;
   bindComuns();
 }
+
+/* ---------- MENSAGENS, PLANO DE AÇÃO E TESTE (fase 3) ---------- */
+// Leitura tolerante: se o banco ainda não tem as tabelas novas, os blocos somem e o app segue como a 1.3.0.
+const LS_F3='inperson-leads-mensagens-cache';
+const COLS_MSG='id,lead_id,agenda_id,tipo,canal,para_fone,agendado_para,status,texto,erro,tentativas,enviado_em,respondido_em';
+const ROT_MSG={lembrete_formulario:'Lembrete do formulário',link_chamada:'Link da chamada',teste_atendimento:'Teste de atendimento'};
+const ST_MSG={pendente:['Agendada','#74B0D8'],enviando:['Enviando','#22b8ff'],enviado:['Enviada','#5FBF8F'],falhou:['Falhou','#FF6B6B'],manual:['Para enviar','#E9C46A'],cancelada:['Cancelada','#7186a0']};
+const COD_AUSENTE=['42P01','42703','42883','PGRST205','PGRST202','PGRST204'];
+const negado=e=>!!e&&(e.status===403||e.semAcesso||e.code==='42501');
+const ausente=e=>!!e&&!e.semSessao&&!e.rede&&(e.status===404||COD_AUSENTE.includes(e.code));
+const urlSegura=(u,hosts)=>{try{const x=new URL(String(u));if(x.protocol!=='https:')return '';const h=x.hostname.toLowerCase();return hosts.includes(h)?x.href:''}catch(e){return ''}};
+const meetSeguro=u=>{const v=urlSegura(u,['meet.google.com']);return v&&/^\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(new URL(v).pathname)?v:''};
+const T=v=>typeof v==='string'||typeof v==='number'?String(v):'';
+const A=v=>Array.isArray(v)?v:[];
+let F3=lerJSON(LS_F3,null)||{ok:null,rows:[],em:0};
+if(!Array.isArray(F3.rows))F3.rows=[];
+if(F3.ok===false)F3.ok=null;
+let f3Busca=false,f3Tentou=0,f3Repetir=false;
+const leadDe=id=>DB.leads.find(x=>x&&x.id===id);
+const hmMsg=iso=>new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const dmMsg=iso=>new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const stMsg=m=>ST_MSG[paraAgir(m)&&m.status==='pendente'?'manual':m.status]||[T(m.status)||'—','#74B0D8'];
+const msgVencida=m=>Date.parse(m.agendado_para)<=Date.now();
+const paraAgir=m=>m.status==='manual'||m.status==='falhou'||(m.canal==='manual'&&m.status==='pendente'&&msgVencida(m));
+const msgsParaAgir=()=>F3.rows.filter(m=>!isNaN(Date.parse(m.agendado_para))&&paraAgir(m));
+function atualizaF3(){if(!iniciado)return;renderTabs();if(tab==='mensagens'&&!$('.ov'))render();pintaFichaF3()}
+async function carregarF3(forcar){
+  if(!SESS)return;
+  if(f3Busca){if(forcar)f3Repetir=true;return}
+  if(F3.ok===false&&!forcar&&Date.now()-F3.em<600000)return;
+  if(!forcar&&Date.now()-f3Tentou<30000)return;
+  f3Busca=true;f3Tentou=Date.now();
+  try{
+    const desde=new Date(Date.now()-30*864e5).toISOString();
+    const rows=await api('GET','mensagens?select='+COLS_MSG+'&or='+encodeURIComponent('(agendado_para.gte.'+desde+',status.in.(pendente,enviando,manual,falhou))')+'&order=agendado_para.asc&limit=1000');
+    F3={ok:true,rows:Array.isArray(rows)?rows:[],em:Date.now()};
+    try{localStorage.setItem(LS_F3,JSON.stringify(F3))}catch(e){}
+  }catch(e){
+    if(e.semSessao||e.rede||navigator.onLine===false){}
+    else if(ausente(e)){F3={ok:false,rows:[],em:Date.now()}}
+    else if(negado(e)){F3.negado=true;toast('Esta conta precisa de liberação para ver as mensagens. Peça a liberação no Supabase.',null,7000)}
+    else console.warn('mensagens',e);
+  }finally{f3Busca=false;atualizaF3();if(f3Repetir){f3Repetir=false;carregarF3(true)}}
+}
+function tempoResp(m){if(!m.enviado_em||!m.respondido_em)return null;const d=(Date.parse(m.respondido_em)-Date.parse(m.enviado_em))/60000;return isNaN(d)?null:Math.max(0,d)}
+function durTxt(min){if(min<1)return 'menos de 1 min';if(min<60)return Math.round(min)+' min';const h=Math.floor(min/60),r=Math.round(min%60);return h+' h'+(r?' '+r+' min':'')}
+const regua=min=>min<=15?['Rápido','#5FBF8F']:min<=120?['Razoável','#E9C46A']:['Lento','#FF6B6B'];
+function respLinha(m){
+  if(m.tipo!=='teste_atendimento'||!m.respondido_em)return '';
+  const min=tempoResp(m);
+  if(min==null)return `<span class="sub">Respondeu ${esc(rel(m.respondido_em))}</span>`;
+  const [t,c]=regua(min);return `<span class="wait" style="color:${c}">Respondeu em ${esc(durTxt(min))}</span>${badge(t,c)}`;
+}
+function acoesMsg(m){
+  const o=[],fone=digits(m.para_fone);
+  if(paraAgir(m))o.push(fone?`<a class="btn whats" data-m-wa="${esc(m.id)}" target="_blank" rel="noopener" href="${waLink(fone,m.texto||'')}">${ic('whats')}Enviar no WhatsApp</a>`:'<span class="sub">Adicione o telefone na ficha para enviar</span>');
+  if(m.tipo==='teste_atendimento'&&m.status==='enviado'&&!m.respondido_em)o.push(`<button class="btn" data-m-act="respondeu" data-id="${esc(m.id)}">${ic('clock')}Respondeu agora</button>`);
+  if(['pendente','manual','falhou'].includes(m.status))o.push(`<button class="btn sm" data-m-act="cancelar" data-id="${esc(m.id)}">Cancelar</button>`);
+  return o.join('');
+}
+function linhaMsg(m){
+  const l=leadDe(m.lead_id),st=stMsg(m);
+  const sub=[m.canal==='zernio'?'WhatsApp automático':'Envio manual',m.status==='enviado'&&m.enviado_em?'enviada '+rel(m.enviado_em):'',m.tentativas>1?m.tentativas+' tentativas':''].filter(Boolean).join(' · ');
+  return `<div class="tk ag ${m.status==='cancelada'?'done':''}"><div class="ag-h">${esc(hmMsg(m.agendado_para))}<small>${esc(dmMsg(m.agendado_para))}</small></div>
+    <div class="tt"><b>${esc(ROT_MSG[m.tipo]||m.tipo||'Mensagem')} · ${esc(l?nomeLead(l):'Lead fora desta base')}</b><span class="sub">${esc(sub)}</span>
+    ${m.texto?`<div class="m-txt" data-m-toggle role="button" tabindex="0" aria-expanded="false" title="Toque para ver o texto inteiro">${esc(m.texto)}</div>`:''}
+    ${m.erro&&(m.status==='falhou'||m.status==='manual')?`<div class="ag-aviso">${esc(String(m.erro).slice(0,160))}</div>`:''}</div>
+    <div class="tr row m-act">${badge(st[0],st[1])}${respLinha(m)}${acoesMsg(m)}${l?`<button class="btn sm ghost" data-open="${esc(l.id)}">Ficha</button>`:''}</div></div>`;
+}
+function renderMensagens(){
+  carregarF3(false);
+  const hoje=new Date().toLocaleDateString('sv'),d7=Date.now()-7*864e5;
+  const rows=F3.rows.filter(m=>!isNaN(Date.parse(m.agendado_para)));
+  const dia=m=>new Date(m.agendado_para).toLocaleDateString('sv');
+  const asc=(a,b)=>Date.parse(a.agendado_para)-Date.parse(b.agendado_para);
+  const acao=rows.filter(paraAgir).sort(asc),resto=rows.filter(m=>!paraAgir(m));
+  const grupos=[['Precisam de você','var(--warn)',acao],['Hoje','var(--cyan)',resto.filter(m=>dia(m)===hoje).sort(asc)],['Próximas','var(--accent)',resto.filter(m=>dia(m)>hoje).sort(asc)],['Últimos 7 dias','var(--faint)',resto.filter(m=>dia(m)<hoje&&Date.parse(m.agendado_para)>=d7).sort((a,b)=>asc(b,a))]].filter(g=>g[2].length);
+  $('#app').innerHTML=`<div class="ph"><div><p class="eyebrow">WhatsApp</p><h1>Mensagens</h1><p>${F3.em?'Atualizado '+esc(rel(new Date(F3.em).toISOString()))+'. ':''}Teste de atendimento: até 15 min é rápido, até 2 h é razoável, acima de 2 h é lento.</p></div><div class="acts"><button class="btn" data-m-act="atualizar">${ic('db')}Atualizar</button></div></div>
+  ${grupos.length?`<div class="tlist rise">${grupos.map(g=>`<div class="grp" style="--c:${g[1]}"><span class="dot"></span>${g[0]} · ${g[2].length}</div>${g[2].map(linhaMsg).join('')}`).join('')}</div>`
+  :`<div class="card">${F3.em?vazio('whats','Agenda de mensagens livre','Quando um diagnóstico for agendado, o lembrete do formulário, o link da chamada e o teste de atendimento aparecem aqui.'):vazio('whats','Carregando as mensagens…','')}</div>`}`;
+  bindComuns();
+}
+async function rpcF3(rpc,args){
+  try{await api('POST','rpc/'+rpc,args);return true}
+  catch(e){
+    if(e.semSessao)pedirLogin('Sua sessão terminou. Entre de novo para continuar.');
+    else toast(e.rede||navigator.onLine===false?'Offline agora. Tente de novo quando a conexão voltar.':negado(e)?'Esta conta precisa de liberação para alterar mensagens.':ausente(e)?'Este recurso entra no ar com a próxima atualização do servidor.':'O servidor recusou a alteração'+(e.status?' ('+e.status+')':'')+'. Tente de novo.',null,6000);
+    return false;
+  }
+}
+async function acaoMsg(act,id){
+  const m=F3.rows.find(x=>x.id===id);if(!m)return;
+  if(act==='cancelar'&&!await confirmar('Cancelar esta mensagem? Ela sai da fila de envios.','Cancelar mensagem',true))return;
+  const rpc={enviada:'mensagem_marcar_enviada',respondeu:'mensagem_marcar_respondida',cancelar:'mensagem_cancelar'}[act];
+  if(!await rpcF3(rpc,{p_id:id}))return;
+  const agora=new Date().toISOString();
+  if(act==='enviada'){m.status='enviado';m.enviado_em=agora}
+  else if(act==='respondeu')m.respondido_em=agora;
+  else m.status='cancelada';
+  try{localStorage.setItem(LS_F3,JSON.stringify(F3))}catch(e){}
+  atualizaF3();carregarF3(true);
+  const min=tempoResp(m);
+  toast(act==='enviada'?'Marcada como enviada':act==='respondeu'?'Resposta registrada'+(min==null?'':': '+durTxt(min)):'Mensagem cancelada');
+}
+/* plano de ação (planos, uma linha por lead; lido só na ficha) */
+let PLANOS={},planoAusente=false,planoTimer=null;
+async function carregarPlano(id,forcar){
+  if(!SESS||planoAusente)return;const c=PLANOS[id];if(c&&c.busca)return;if(c&&c.em&&!forcar&&Date.now()-c.em<15000)return;
+  PLANOS[id]=Object.assign({row:null,em:0},c,{busca:true});
+  try{const r=await api('GET','planos?lead_id=eq.'+encodeURIComponent(id)+'&select=lead_id,status,tentativas,erro,resultado,modelo,email_enviado_em,atualizado_em&limit=1');
+    PLANOS[id]={row:(r&&r[0])||null,em:Date.now(),busca:false}}
+  catch(e){PLANOS[id]=Object.assign({row:null,em:0},c,{busca:false});if(ausente(e))planoAusente=true;else if(e.semSessao)pedirLogin('Sua sessão terminou. Entre de novo para ver o plano.');else PLANOS[id].erro=true}
+}
+function blocosF3(l){
+  if(F3.ok===false&&planoAusente)return '';
+  return `<div class="f3" id="lf-f3" data-lead="${esc(l.id)}"><div class="blk pl" id="lf-plano"><h4>${ic('spark')}Plano de ação</h4><p class="sub">Carregando o plano…</p></div><div class="blk hidden" id="lf-teste"></div></div>`;
+}
+function pintaFichaF3(){
+  const box=$('#lf-f3');if(!box)return;
+  const l=leadDe(box.dataset.lead);if(!l)return;
+  pintaPlano(l);pintaTeste(l);
+}
+function textoRoteiro(r){
+  const ro=r.roteiro&&typeof r.roteiro==='object'?r.roteiro:{};const o=[];
+  if(T(r.resumo))o.push('RESUMO\n'+T(r.resumo));
+  if(T(ro.abertura))o.push('ABERTURA\n'+T(ro.abertura));
+  const ps=A(ro.perguntas).map(T).filter(Boolean);if(ps.length)o.push('PERGUNTAS\n'+ps.map((x,i)=>(i+1)+'. '+x).join('\n'));
+  if(T(ro.proposta))o.push('PROPOSTA\n'+T(ro.proposta));
+  const ob=A(ro.objecoes).filter(x=>x&&typeof x==='object');if(ob.length)o.push('OBJEÇÕES\n'+ob.map(x=>'- '+T(x.objecao)+'\n  '+T(x.resposta)).join('\n'));
+  return o.join('\n\n');
+}
+function pintaPlano(l){
+  const el=$('#lf-plano');if(!el)return;
+  if(planoAusente){el.remove();return}
+  const c=PLANOS[l.id],cab=`<h4>${ic('spark')}Plano de ação</h4>`;
+  const bGerar=rot=>`<button class="btn sm" data-p-act="gerar" data-id="${esc(l.id)}">${ic('spark')}${rot}</button>`;
+  clearTimeout(planoTimer);
+  if(!c||(!c.em&&!c.erro)){el.innerHTML=cab+'<p class="sub">Carregando o plano…</p>';return}
+  if(!c.em){el.innerHTML=cab+'<p class="sub">O plano ficou indisponível por um instante.</p><div class="row"><button class="btn sm" data-p-act="atualizar" data-id="'+esc(l.id)+'">Tentar de novo</button></div>';return}
+  const p=c.row;
+  if(!p){el.innerHTML=cab+'<p class="sub">O plano de ação deste lead está pronto para ser gerado.</p><div class="row">'+bGerar('Gerar plano')+'</div>';return}
+  if(p.status==='pendente'||p.status==='processando'){
+    el.innerHTML=cab+`<p class="sub">${p.status==='processando'?'Montando o plano agora':'Plano na fila'}. Costuma levar poucos minutos e esta tela se atualiza sozinha.</p>`;
+    planoTimer=setTimeout(()=>{const b=$('#lf-f3');if(b&&b.dataset.lead===l.id)carregarPlano(l.id,true).then(pintaFichaF3)},15000);return}
+  if(p.status==='falhou'){el.innerHTML=cab+`<p class="sub">O plano ficou incompleto${p.tentativas?' depois de '+esc(p.tentativas)+' tentativa(s)':''}.</p>${p.erro?`<p class="sub">${esc(String(p.erro).slice(0,140))}</p>`:''}<div class="row">${bGerar('Gerar de novo')}</div>`;return}
+  const r=p.resultado&&typeof p.resultado==='object'?p.resultado:{},ro=r.roteiro&&typeof r.roteiro==='object'?r.roteiro:{};
+  const temp=T(r.temperatura_sugerida),lista=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  const dores=A(r.dores).map(T).filter(Boolean),alertas=A(r.alertas).map(T).filter(Boolean),perg=A(ro.perguntas).map(T).filter(Boolean);
+  const oport=A(r.oportunidades).filter(x=>x&&typeof x==='object'),obj=A(ro.objecoes).filter(x=>x&&typeof x==='object');
+  el.innerHTML=cab+`${temp?`<div class="row" style="margin:0 0 8px"><span class="sub" style="margin:0">Temperatura sugerida</span>${badge(temp,COR_TEMP[temp])}</div>`:''}
+    ${T(r.resumo)?`<p>${esc(T(r.resumo))}</p>`:'<p class="sub">Resumo em preparo. Os detalhes estão logo abaixo.</p>'}
+    ${alertas.map(a=>`<div class="alerta">${esc(a)}</div>`).join('')}
+    <details open><summary>Dores e oportunidades</summary>${dores.length?'<h5>Dores</h5>'+lista(dores):''}${oport.length?'<h5>Oportunidades</h5><ul>'+oport.map(x=>`<li><b style="font-weight:500">${esc(T(x.titulo))}</b><small>${esc(T(x.como))}</small></li>`).join('')+'</ul>':''}</details>
+    <details open><summary>Roteiro da conversa</summary>${T(ro.abertura)?'<h5>Abertura</h5><p>'+esc(T(ro.abertura))+'</p>':''}${perg.length?'<h5>Perguntas</h5><ol>'+perg.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>':''}${T(ro.proposta)?'<h5>Proposta</h5><p>'+esc(T(ro.proposta))+'</p>':''}</details>
+    ${obj.length?`<details><summary>Se houver objeção</summary><ul>${obj.map(x=>`<li><b style="font-weight:500">${esc(T(x.objecao))}</b><small>${esc(T(x.resposta))}</small></li>`).join('')}</ul></details>`:''}
+    <p class="rod">Gerado ${esc(rel(p.atualizado_em))}${p.modelo?' · '+esc(p.modelo):''}${p.email_enviado_em?' · enviado por e-mail':''}</p>
+    <div class="row"><button class="btn sm" data-p-act="copiar" data-id="${esc(l.id)}">${ic('copy')}Copiar roteiro</button>${bGerar('Gerar de novo')}</div>`;
+}
+function pintaTeste(l){
+  const el=$('#lf-teste');if(!el)return;
+  if(F3.ok===false){el.classList.add('hidden');return}
+  const ms=F3.rows.filter(m=>m.lead_id===l.id&&m.tipo==='teste_atendimento').sort((a,b)=>Date.parse(b.agendado_para)-Date.parse(a.agendado_para));
+  const sim=l.teste_atendimento===true||l.teste_atendimento==='true',nao=l.teste_atendimento===false||l.teste_atendimento==='false';
+  if(!ms.length&&!sim&&!nao){el.classList.add('hidden');return}
+  const m=ms[0],cab=`<h4>${ic('clock')}Teste de atendimento</h4>`;
+  const fone=digits(l.whats_empresa);
+  let h=cab+`<p class="sub">${sim?'O lead autorizou o teste.':nao?'O lead preferiu ficar fora do teste.':'Teste programado para este lead.'}${fone?' Número da empresa: '+esc(l.whats_empresa)+'.':''}</p>`;
+  if(m){const st=stMsg(m);
+    h+=`<div class="row" style="margin:6px 0">${badge(st[0],st[1])}<span class="sub" style="margin:0">${m.status==='pendente'&&!msgVencida(m)?'Sai em ':''}${esc(fmtD(m.agendado_para))}</span></div>${m.texto?`<div class="msg" style="max-height:120px">${esc(m.texto)}</div>`:''}${respLinha(m)?`<div class="row" style="margin:6px 0">${respLinha(m)}</div>`:''}<div class="row m-act">${acoesMsg(m)}</div>`;
+    if(ms.length>1)h+=`<p class="sub">Há ${ms.length-1} teste(s) anterior(es) para este lead.</p>`;
+    h+='<p class="sub">Régua: até 15 min rápido · até 2 h razoável · acima de 2 h lento.</p>';
+  }else if(sim)h+='<p class="sub">A mensagem de teste é programada quando o diagnóstico for agendado: ela aparece aqui e na aba Mensagens.</p>';
+  el.innerHTML=h;el.classList.remove('hidden');
+}
+async function acaoPlano(act,id){
+  const l=leadDe(id);if(!l)return;
+  if(act==='atualizar'){await carregarPlano(id,true);pintaFichaF3();return}
+  if(act==='copiar'){const c=PLANOS[id];const r=c&&c.row&&c.row.resultado&&typeof c.row.resultado==='object'?c.row.resultado:null;if(r)copiar(textoRoteiro(r),'Roteiro copiado');return}
+  if(act==='gerar'){
+    const c=PLANOS[id];if(c&&c.row&&c.row.status==='pronto'&&!await confirmar('Gerar o plano de novo? O atual será substituído quando o novo ficar pronto.','Gerar de novo'))return;
+    if(!await rpcF3('plano_reprocessar',{p_lead_id:id}))return;
+    PLANOS[id]={row:Object.assign({},c&&c.row,{lead_id:id,status:'pendente'}),em:Date.now(),busca:false};
+    pintaFichaF3();toast('Plano na fila; chega em poucos minutos');
+  }
+}
+document.addEventListener('click',e=>{
+  const wa=e.target.closest('[data-m-wa]');if(wa){acaoMsg('enviada',wa.dataset.mWa);return}
+  const b=e.target.closest('[data-m-act]');
+  if(b){if(b.dataset.mAct==='atualizar'){carregarF3(true).then(()=>toast('Mensagens atualizadas'));return}acaoMsg(b.dataset.mAct,b.dataset.id);return}
+  const p=e.target.closest('[data-p-act]');if(p){acaoPlano(p.dataset.pAct,p.dataset.id);return}
+  const t=e.target.closest('[data-m-toggle]');if(t)t.setAttribute('aria-expanded',t.classList.toggle('open'));
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-m-toggle]')){e.preventDefault();e.target.setAttribute('aria-expanded',e.target.classList.toggle('open'))}});
+/* integrações (Ações) */
+let INTEG=null;
+const ITENS_INTEG=[
+  ['zernio','WhatsApp automático (Zernio)','Lembretes e links de chamada saem sozinhos.','Desligado: as mensagens ficam para enviar com um toque na aba Mensagens.'],
+  ['google_meet','Google Meet nas chamadas','Os diagnósticos ganham link de chamada.','Desligado: autorize a sua conta Google para criar os links.'],
+  ['ia','Plano de ação por IA','Cada lead novo recebe resumo e roteiro.','Desligado: os planos esperam na fila.'],
+  ['email','Aviso por e-mail','O plano chega também no seu e-mail.','Desligado: o plano aparece só na ficha do lead.']];
+async function carregarInteg(){
+  if(!SESS)return;
+  try{const j=await api('POST','rpc/integracoes_estado',{});INTEG={est:j&&typeof j==='object'?j:{},em:Date.now()}}
+  catch(e){if(e.semSessao)return;INTEG=ausente(e)?{ausente:true}:{erro:e.rede||navigator.onLine===false?'Offline agora.':'Conferência indisponível por um instante.'}}
+  pintaInteg();
+}
+function pintaInteg(){
+  const el=$('#ac-integ');if(!el)return;
+  if(!INTEG)return;
+  if(INTEG.ausente){const c=el.closest('.card');if(c)c.remove();return}
+  if(INTEG.erro){el.innerHTML=`<p class="muted" style="font-size:14px">${esc(INTEG.erro)}</p><div class="row integ-acts"><button class="btn" id="ac-integ-ref">Conferir de novo</button></div>`;$('#ac-integ-ref').onclick=carregarInteg;return}
+  const e=INTEG.est||{};
+  el.innerHTML=ITENS_INTEG.map(([k,nome,on,off])=>`<div class="integ"><div class="inf"><b>${esc(nome)}</b><span>${esc(e[k]===true?on:off)}</span></div>${badge(e[k]===true?'Ligado':'Desligado',e[k]===true?'#5FBF8F':'#E9C46A')}</div>`).join('')
+    +`<div class="row integ-acts"><button class="btn primary" id="ac-google">${ic('key')}Autorizar minha conta Google</button><button class="btn" id="ac-integ-ref">${ic('db')}Conferir de novo</button></div><p class="sub" style="margin-top:10px">A autorização abre uma janela do Google; depois de aceitar, volte aqui e toque em Conferir de novo.</p>`;
+  $('#ac-google').onclick=autorizarGoogle;$('#ac-integ-ref').onclick=()=>{INTEG=null;carregarInteg()};
+}
+async function autorizarGoogle(){
+  if(!SESS)return pedirLogin('Entre com a sua conta para autorizar o Google.');
+  const b=$('#ac-google');if(b)b.disabled=true;
+  try{
+    const chamar=tk=>req(SB_URL+'/functions/v1/inperson-leads-google-oauth',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({acao:'iniciar'})});
+    let r=await chamar(await tokenValido());
+    if(r.status===401)r=await chamar(await tokenValido(true));
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.url)throw Object.assign(new Error('falha'),{status:r.status,codigo:j.error||''});
+    const u=urlSegura(j.url,['accounts.google.com']);if(!u)throw Object.assign(new Error('url'),{codigo:'url_inesperada'});
+    if(window.open(u,'_blank','noopener'))toast('Autorize na janela do Google e volte aqui; depois toque em Conferir de novo.',null,9000);
+    else toast('Toque para abrir a autorização do Google',{label:'Abrir',fn:()=>window.open(u,'_blank','noopener')},12000);
+  }catch(e){
+    if(e.semSessao)pedirLogin('Sua sessão terminou. Entre de novo para autorizar o Google.');
+    else toast(e.rede||navigator.onLine===false?'Offline agora. A autorização precisa de internet.':e.status===404?'A ligação com o Google entra no ar com a próxima atualização do servidor.':e.status===403||e.codigo==='sem_acesso'?'Esta conta precisa de liberação para autorizar o Google.':'A autorização do Google ficou indisponível por um instante. Tente de novo.',null,7000);
+  }finally{const b2=$('#ac-google');if(b2)b2.disabled=false}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&iniciado&&tab==='acoes'&&INTEG&&!INTEG.ausente&&$('#ac-integ'))carregarInteg()});
 
 /* ---------- CAMPANHAS ---------- */
 function linkCampanha(c){const medium=['Indicação','Site'].includes(c.canal)?'organico':'pago';return 'https://inpersonaltec.com.br/diagnostico-ia/?utm_source='+slug(c.canal)+'&utm_medium='+medium+'&utm_campaign='+encodeURIComponent(c.utm||slug(c.nome))}
@@ -1213,7 +1485,9 @@ function renderAcoes(){
     ${card(3,'device','Instalar no aparelho',`<p class="muted" style="font-size:14px">Computador (Chrome/Edge): menu ⋮ → <b style="color:var(--ice)">Instalar aplicativo</b>.<br>Android: menu ⋮ → <b style="color:var(--ice)">Instalar app</b>.<br>iPhone (Safari): Compartilhar → <b style="color:var(--ice)">Adicionar à Tela de Início</b>.<br><br>Depois de instalado, abre direto e funciona offline.</p>`)}
     ${card(4,'link','Links úteis',`<p class="muted" style="font-size:14px;margin-bottom:10px">Formulário de pré-diagnóstico</p><div class="linkrow" style="margin-bottom:14px"><input readonly value="${FORM_LINK}"><button class="btn icon" id="ac-copy-form" aria-label="Copiar">${ic('copy')}</button></div><p class="muted" style="font-size:14px">Contato vinculado: WhatsApp <b style="color:var(--ice)">${CONTACT}</b></p>`)}
     ${card(5,'lock','Conta e sincronização',`<p class="muted" style="font-size:14px;margin-bottom:14px">Conta <b style="color:var(--ice)">${esc(SESS&&SESS.user?SESS.user.email:'—')}</b>. Acesso só para os logins liberados; ${naFila()?naFila()+' alteração(ões) aguardando envio.':'tudo enviado para a nuvem.'}</p><div class="row"><button class="btn" id="ac-sync">${ic('db')}Sincronizar agora</button>${localStorage.getItem(LS_PRE)?`<button class="btn" id="ac-pre">${ic('down')}Cópia anterior à nuvem</button>`:''}<button class="btn" id="ac-sair">${ic('lock')}Sair da conta</button></div>`)}
+    ${card(6,'bolt','Integrações',`<div id="ac-integ"><p class="muted" style="font-size:14px">Conferindo o estado das integrações…</p></div>`)}
   </div>`;
+  pintaInteg();carregarInteg();
   $('#ac-resumo').onclick=()=>copiar(resumoTxt(),'Resumo copiado');
   $('#ac-copy-form').onclick=()=>copiar(FORM_LINK,'Link copiado');
   $('#ac-followups').onclick=()=>{let n=0;p.forEach(l=>{if(!DB.tarefas.some(t=>!t.feita&&t.leadTelefone===l.telefone&&t.titulo.startsWith('Retomar'))){DB.tarefas.push({id:uid(),titulo:'Retomar contato: '+nomeLead(l),prazo:new Date().toISOString(),prioridade:'Média',leadTelefone:l.telefone,feita:false});n++}});save();render();toast(n?n+' follow-up(s) criado(s)':'Os follow-ups já existem',n?{label:'Ver tarefas',fn:()=>go('tarefas')}:null)};
@@ -1348,8 +1622,9 @@ function initMenu(){
 
 /* ---------- render ---------- */
 function render(){
+  if(tab==='mensagens'&&F3.ok===false){tab='painel';history.replaceState(null,'','#painel')}
   renderTabs();
-  ({painel:renderPainel,funil:renderFunil,leads:renderLeads,tarefas:renderTarefas,agenda:renderAgenda,campanhas:renderCampanhas,investimento:renderInvestimento,acoes:renderAcoes}[tab]||renderPainel)();
+  ({painel:renderPainel,funil:renderFunil,leads:renderLeads,tarefas:renderTarefas,agenda:renderAgenda,mensagens:renderMensagens,campanhas:renderCampanhas,investimento:renderInvestimento,acoes:renderAcoes}[tab]||renderPainel)();
   animar();
 }
 function ajustaTopo(){document.documentElement.style.setProperty('--top-h',$('#top').offsetHeight+'px')}

@@ -1,7 +1,7 @@
 // Gerenciador de Leads Inperson — service worker
 // Página: rede primeiro (versões novas chegam sozinhas), cópia guardada para usar offline.
 // Ícones e manifesto: cache primeiro.
-const CACHE = 'inperson-leads-1.3.0';
+const CACHE = 'inperson-leads-1.4.0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/icon-maskable-512.png', './icons/ip-mark.png', './icons/inperson-brand.png'];
 
 self.addEventListener('install', e => {
