@@ -202,7 +202,31 @@
       }
       footer .rule { width: 54px; height: 1px; background: var(--line); margin: 0 auto 16px; }
     </style>
-  </head>
+  <!-- Medição Inperson: pixel da Meta (preencher o ID quando criado no Gerenciador de Eventos) + preservação de UTMs -->
+<script>
+window.INPERSON_META_PIXEL_ID = window.INPERSON_META_PIXEL_ID || "";
+(function(){
+  try{
+    var q=new URLSearchParams(window.location.search), utms={};
+    ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){
+      var v=q.get(k); if(v){utms[k]=v; sessionStorage.setItem("inperson_"+k,v);}
+      else { var s=sessionStorage.getItem("inperson_"+k); if(s) utms[k]=s; }
+    });
+    window.INPERSON_UTMS=utms;
+    document.addEventListener("DOMContentLoaded",function(){
+      document.querySelectorAll('a[href*="/diagnostico-ia/perguntas/"]').forEach(function(a){
+        try{var u=new URL(a.href); Object.keys(utms).forEach(function(k){u.searchParams.set(k,utms[k]);}); a.href=u.toString();}catch(e){}
+      });
+    });
+  }catch(e){ window.INPERSON_UTMS={}; }
+  var pid=window.INPERSON_META_PIXEL_ID;
+  if(pid){
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',pid); fbq('track','PageView');
+  }
+})();
+</script>
+</head>
   <body>
     <div class="wrap">
       <header>
@@ -680,6 +704,8 @@
           collect().forEach(function (pair) {
             lines.push("*" + LABELS[pair[0]] + ":* " + pair[1]);
           });
+          var u=window.INPERSON_UTMS||{}; var origemCampanha=[u.utm_source,u.utm_medium,u.utm_campaign].filter(Boolean).join(" / ");
+          if(origemCampanha) lines.push("*Origem da campanha:* "+origemCampanha);
           lines.push("", "Aguardo a confirmação do nosso horário. Obrigado(a)!");
           return lines.join("\n");
         }
@@ -699,7 +725,7 @@
               respostas: collect().map(function (pair) { return LABELS[pair[0]] + ": " + pair[1]; }).join("\n"),
               teste_atendimento: document.getElementById("f-teste").checked,
               whats_empresa: document.getElementById("f-whats-empresa").value.replace(/\D/g, ""),
-              utm_campaign: q.get("utm_campaign") || "", utm_source: q.get("utm_source") || "",
+              utm_campaign: q.get("utm_campaign") || (window.INPERSON_UTMS||{}).utm_campaign || "", utm_source: q.get("utm_source") || (window.INPERSON_UTMS||{}).utm_source || "", utm_medium: q.get("utm_medium") || (window.INPERSON_UTMS||{}).utm_medium || "", utm_content: q.get("utm_content") || "", utm_term: q.get("utm_term") || "",
               pagina: window.location.pathname
             };
             fetch(LEADS_RPC, {
@@ -715,6 +741,7 @@
         /* ---------- envio / cópia ---------- */
         document.getElementById("sendWhats").addEventListener("click", function () {
           registrarLead();
+          try{ if(window.fbq) fbq("track","Lead",{content_name:"diagnostico-ia"}); }catch(e){}
           var nome = field("f-nome").split(/\s+/)[0];
           if (nome) document.getElementById("thanksTitle").textContent = "Recebido, " + nome + "! Muito obrigado.";
           setTimeout(function () { show(7); }, 600);

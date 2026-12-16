@@ -327,6 +327,30 @@
     *{transition:none !important}
   }
 </style>
+<!-- Medição Inperson: pixel da Meta (preencher o ID quando criado no Gerenciador de Eventos) + preservação de UTMs -->
+<script>
+window.INPERSON_META_PIXEL_ID = window.INPERSON_META_PIXEL_ID || "";
+(function(){
+  try{
+    var q=new URLSearchParams(window.location.search), utms={};
+    ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){
+      var v=q.get(k); if(v){utms[k]=v; sessionStorage.setItem("inperson_"+k,v);}
+      else { var s=sessionStorage.getItem("inperson_"+k); if(s) utms[k]=s; }
+    });
+    window.INPERSON_UTMS=utms;
+    document.addEventListener("DOMContentLoaded",function(){
+      document.querySelectorAll('a[href*="/diagnostico-ia/perguntas/"]').forEach(function(a){
+        try{var u=new URL(a.href); Object.keys(utms).forEach(function(k){u.searchParams.set(k,utms[k]);}); a.href=u.toString();}catch(e){}
+      });
+    });
+  }catch(e){ window.INPERSON_UTMS={}; }
+  var pid=window.INPERSON_META_PIXEL_ID;
+  if(pid){
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',pid); fbq('track','PageView');
+  }
+})();
+</script>
 </head>
 <body>
 
