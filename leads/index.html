@@ -496,8 +496,11 @@ footer{max-width:1240px;margin:0 auto;padding:10px 20px 34px;color:var(--faint);
 
 <script>
 'use strict';
-const VERSAO='1.4.0';
+const VERSAO='1.4.1';
 const NOVIDADES=[
+  {v:'1.4.1',data:'17/12/2026',itens:[
+    'Privacidade (LGPD): quando um lead é excluído a pedido do titular ou pelo prazo de 24 meses, as tarefas com o telefone dele saem também deste aparelho na sincronização seguinte e sobem só como exclusão. Enquanto uma janela está aberta, as tarefas ligadas a um lead esperam ela fechar para subir.'
+  ]},
   {v:'1.4.0',data:'16/12/2026',itens:[
     'Nova aba Mensagens: lembretes do formulário, links de chamada e testes de atendimento de hoje e dos próximos dias, com o estado de cada um.',
     'O que ficou para envio manual ganha o botão "Enviar no WhatsApp": abre a conversa com o texto pronto e marca como enviada.',
@@ -658,9 +661,10 @@ async function api(method,path,body,prefer,tentou){
 const lista=ids=>'('+ids.map(i=>'"'+String(i).replace(/["\\]/g,'')+'"').join(',')+')';
 let recusados=new Set(),recusadosInfo=[];
 function motivoRecusa(x){const m=String(x.msg||'');return /check constraint|23514/.test(m)?'o registro passou do tamanho ou do formato aceito':/duplicate key|23505/.test(m)?'já existe outro registro com o mesmo identificador':/invalid input|22P02/.test(m)?'há um campo com formato inválido':'o conteúdo enviado ficou fora do que o servidor aceita'}
-async function enviar(){
-  recusados=new Set();recusadosInfo=[];
-  const chaves=Object.keys(FILA);if(!chaves.length)return;
+async function enviar(segurarTarefasDeLead){
+  recusados=new Set();recusadosInfo=[];varrerAnon();
+  const deLead=c=>{if(!c.startsWith('tarefas:'))return false;const t=DB.tarefas.find(x=>x&&x.id===c.slice(8));return !!(t&&t.leadTelefone)};
+  const chaves=Object.keys(FILA).filter(c=>!segurarTarefasDeLead||!deLead(c));if(!chaves.length)return;
   const fotos={};chaves.forEach(c=>fotos[c]=FILA[c]);
   for(const k of TABELAS){
     const ids=chaves.filter(c=>c.startsWith(k+':')).map(c=>c.slice(k.length+1));if(!ids.length)continue;
@@ -687,9 +691,32 @@ async function todas(k,desde){
 }
 // aplica linhas da nuvem no aparelho; o que está na fila (alteração local ainda não enviada) fica como está
 let excluidosFora=0;
+// LGPD: lead anonimizado no servidor (exclusão do titular ou retenção) leva junto as tarefas deste aparelho com o telefone
+// que a cópia local dele tinha. Elas saem daqui e sobem só como exclusão, nunca com o conteúdo. Os telefones ficam só na
+// memória desta página (fonesAnon/leadsAnon nunca vão para o localStorage e somem ao recarregar). A remoção é gravada na
+// hora (base + fila), para a fila nunca ter a exclusão de uma tarefa que continua viva na base salva; na primeira entrada
+// (migrarSeguro) quem grava é o fim dela, depois da fusão. Antes de cada envio, tarefa viva com telefone anonimizado
+// (ex.: criada numa ficha que abriu com a cópia antiga) também sai. Com uma ficha aberta a sincronização só envia: aí as
+// tarefas ligadas a lead esperam na fila até a próxima recepção (enviar(true)).
+const foneChave=s=>{let d=digits(s);if(d.length>=12&&d.startsWith('55'))d=d.slice(2);return d.length>=10?d:''};
+let fonesAnon=new Set(),leadsAnon=new Set(),tarefasAnon=0;
+function tirarTarefa(id){const c='tarefas:'+id,i=DB.tarefas.findIndex(x=>x&&x.id===id);if(i>=0)DB.tarefas.splice(i,1);delete SNAP[c];FILA[c]=Date.now()+'.'+(++seqFila);tarefasAnon++}
+function descartarTarefasAnon(){const ids=DB.tarefas.filter(t=>t&&t.id&&fonesAnon.has(foneChave(t.leadTelefone))).map(t=>t.id);ids.forEach(tirarTarefa);return ids.length>0}
+// a cópia anterior à nuvem (LS_PRE) também perde o lead anonimizado e as tarefas dele
+function limparPre(){const c=lerJSON(LS_PRE,null);if(c&&c.dados&&typeof c.dados==='object'){const d=c.dados;let n=0;
+  if(Array.isArray(d.leads))d.leads=d.leads.filter(l=>{const x=!!l&&(leadsAnon.has(l.id)||fonesAnon.has(foneChave(l.telefone)));if(x)n++;return !x});
+  if(Array.isArray(d.tarefas))d.tarefas=d.tarefas.filter(t=>{const x=!!t&&fonesAnon.has(foneChave(t.leadTelefone));if(x)n++;return !x});
+  if(n)try{localStorage.setItem(LS_PRE,JSON.stringify(c))}catch(e){}}
+  // caches de Mensagens e Agenda deste aparelho
+  if(typeof F3==='object'&&F3&&Array.isArray(F3.rows)){const a=F3.rows.length;F3.rows=F3.rows.filter(m=>!m||!(leadsAnon.has(m.lead_id)||fonesAnon.has(foneChave(m.para_fone))));if(F3.rows.length!==a)try{localStorage.setItem(LS_F3,JSON.stringify(F3))}catch(e){}}
+  const ag=AG||lerJSON(LS_AG,null);if(ag&&Array.isArray(ag.rows)){const a=ag.rows.length;ag.rows=ag.rows.filter(x=>!x||!leadsAnon.has(x.lead_id));if(ag.rows.length!==a)try{localStorage.setItem(LS_AG,JSON.stringify(ag))}catch(e){}}}
+// antes de enviar: tarefa viva com telefone já anonimizado nesta página sai e vira exclusão
+function varrerAnon(){if(!fonesAnon.size)return;if(descartarTarefasAnon()){gravaFila();try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}}
 function aplicar(k,rows,ignorarFila){
-  let mudou=false;
+  let mudou=false,anon=false;
   rows.forEach(r=>{const c=k+':'+r.id;
+    if(k==='leads'&&r.excluido_em&&r.dados&&r.dados.anonimizado_em){leadsAnon.add(r.id);anon=true;const x=DB.leads.find(y=>y&&y.id===r.id),f=x&&foneChave(x.telefone);if(f)fonesAnon.add(f)}
+    if(k==='tarefas'&&!r.excluido_em&&r.dados&&fonesAnon.has(foneChave(r.dados.leadTelefone))){tirarTarefa(r.id);mudou=anon=true;return}
     if(!ignorarFila&&FILA[c]&&r.excluido_em&&DB[k].some(x=>x&&x.id===r.id)){delete FILA[c];excluidosFora++}
     else if(!ignorarFila&&FILA[c]){if(k==='leads'&&!r.excluido_em&&r.dados){const x=DB.leads.find(y=>y&&y.id===r.id);if(x&&unirHistorico(x,r.dados)){SNAP[c]=JSON.stringify(x);mudou=true}}return}
     const i=DB[k].findIndex(x=>x&&x.id===r.id);
@@ -697,6 +724,8 @@ function aplicar(k,rows,ignorarFila){
     const d=Object.assign({},r.dados,{id:r.id});const s=JSON.stringify(d);if(SNAP[c]===s&&i>=0)return;
     if(i>=0){const x=DB[k][i];Object.keys(x).forEach(p=>delete x[p]);Object.assign(x,d)}else if(k==='leads')DB[k].unshift(d);else DB[k].push(d);
     SNAP[c]=JSON.stringify(i>=0?DB[k][i]:d);mudou=true});
+  if(k==='leads'&&fonesAnon.size&&descartarTarefasAnon())mudou=anon=true;
+  if(anon){if(!ignorarFila){gravaFila();try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}limparPre()}
   return mudou;
 }
 function unirHistorico(x,outro){const h=Array.isArray(x.historico)?x.historico:[];const chave=e=>e&&(e.quando+'|'+e.texto);const tem=new Set(h.map(chave));
@@ -761,9 +790,10 @@ async function sincronizar(manual){
   if(sincronizando){deNovo=true;if(manual){pedidoManual=true;toast('Sincronizando agora · confirmo assim que terminar')}return}
   sincronizando=true;selo('busy');let aviso='';
   try{
-    if($('.ov')){if(localStorage.getItem(LS_MIG+SESS.user.id))await enviar();adiado=true}   // ficha aberta: só envia; recebe ao fechar
+    if($('.ov')){if(localStorage.getItem(LS_MIG+SESS.user.id))await enviar(true);adiado=true}   // ficha aberta: só envia; recebe ao fechar
     else{await migrarSeguro();const m=await receber();await enviar();if(m&&iniciado)render();
-      if(excluidosFora){aviso=excluidosFora+' registro(s) com alteração deste aparelho já tinham sido excluídos em outro aparelho e saíram daqui também.';excluidosFora=0}}
+      if(excluidosFora){aviso=excluidosFora+' registro(s) com alteração deste aparelho já tinham sido excluídos em outro aparelho e saíram daqui também.';excluidosFora=0}
+      if(tarefasAnon){aviso=(aviso?aviso+' ':'')+tarefasAnon+' tarefa(s) de lead excluído por privacidade (LGPD) saíram deste aparelho.';tarefasAnon=0}}
     ultimoSync=Date.now();motivoErro='';motivoAvisado='';selo(naFila()?'fila':'ok');carregarF3(false);
     if(aviso)toast(aviso,null,8000);else if(manual)toast(naFila()?naFila()+' alteração(ões) aguardando envio':'Tudo sincronizado com a nuvem');
   }catch(e){
